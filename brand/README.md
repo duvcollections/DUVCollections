@@ -1,38 +1,50 @@
-# DUV Collections — brand assets
+# DUV Collections — brand assets (2026)
 
-Identity: **Bloom** — three ink circles overprinting the way cyan, magenta and yellow
-actually mix on press. The overlaps produce green, red and deep blue.
+Identity: **Bag & Spark** — a shopping bag whose body is a bold "D", with a lime
+sparkle on the corner. A store first, something shiny inside second.
 
 ## Which file to use
 
 | Situation | File |
 |---|---|
 | Site header, light background | `logo/duv-logo.svg` |
-| Dark background (footer, gift tag, packaging) | `logo/duv-logo-reversed.svg` |
+| Dark background (footer, packaging, social) | `logo/duv-logo-reversed.svg` |
 | Narrow or square space | `logo/duv-logo-stacked.svg` |
-| One-colour print — neck labels, stamps, vinyl | `logo/duv-logo-mono-plum.svg` |
-| One-colour on a dark garment | `logo/duv-logo-mono-white.svg` |
-| Symbol alone — avatars, app icon, packing tape | `icon/duv-mark.svg` |
+| One-colour print on light (labels, stamps) | `logo/duv-logo-mono-ink.svg` |
+| One-colour on dark | `logo/duv-logo-mono-white.svg` |
+| Symbol alone (avatars, packing tape) | `icon/duv-mark.svg` |
+| App / home-screen icon | `icon/duv-app-icon.svg`, `icon/apple-touch-icon-180.png` |
 | Browser tab | `icon/favicon.ico` |
-| iOS home screen | `icon/apple-touch-icon-180.png` |
 
-Prefer the SVG everywhere on the web — it stays sharp at any size and the files are
-tiny. The PNGs exist for places that can't take vector: marketplace seller profiles,
-social avatars, print shops that ask for raster.
+PNGs exist for places that can't take vector (marketplace profiles, email).
+Every SVG here is outlined — no font is needed to display it.
 
 ## Rules
 
-- **Clear space** — keep empty space equal to the height of the mark on all sides.
-- **Minimum size** — 24px tall for the full lockup, 20px for the mark alone. Below
-  that the three circles start to merge.
-- **Don't** recolour the mark, add effects, outline it, stretch it, or place the
-  colour version on a mid-tone background. Use the one-colour version instead.
-- **Never** rebuild the wordmark by typing "DUV COLLECTIONS" in a font — the letter
-  spacing is custom and the shapes are outlined vectors with no font dependency.
+- **Clear space** — half the height of the mark on every side.
+- **Minimum size** — 28px tall for the lockup, 16px for the mark.
+- **Don't** recolour the gradient, rotate the mark, or put the colour version on
+  a busy photo. Use the one-colour versions instead.
+- Regenerate everything from `src/components/Mark.tsx` rather than editing files
+  by hand, so the site and the files never drift apart.
 
 ## Colour
 
-Full palette in `tokens/tokens.css` (CSS custom properties) and `tokens/tokens.json`.
+| Name | Hex | Use |
+|---|---|---|
+| Ink | `#0F0D1F` | Dark sections, body text. Never pure black. |
+| Paper | `#F7F5F1` | Light page ground |
+| Mist | `#EFECF6` | Alternate light ground |
+| Iris | `#6246FF` | Brand primary, links |
+| Flame | `#FF4F6E` | Big accents. Buttons use Flame Deep `#E0244C` (white text 4.6:1) |
+| Lime | `#D4FF4A` | Highlights on Ink, or behind Ink text. Never as text on light. |
+| Sky | `#38D2FF` | Secondary accent on Ink |
+| Gold | `#FFC34D` | Jewelry accents |
 
-Type is set in **Plus Jakarta Sans**. Body text is plum `#2E1065`, never black —
-black flattens the palette.
+Small text in flame on a light ground uses `#C81A41`; secondary text on Ink uses
+`#ADA8C7`. Full list in `tokens/tokens.css` and `src/app/globals.css`.
+
+## Type
+
+Headlines: **Bricolage Grotesque** 700–800, tight tracking (-0.03 to -0.045em).
+Body: **Inter** 400–700. Both are self-hosted from `src/fonts`.

@@ -26,8 +26,20 @@ function currentYear(): number {
 
 export async function Footer() {
   return (
-    <footer className="mt-24 bg-duv-plum text-white">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+    <footer className="relative mt-24 overflow-hidden bg-ink text-white">
+      <div className="aura -left-24 top-0 h-72 w-72 bg-iris/25" aria-hidden="true" />
+      <div className="relative mx-auto max-w-7xl px-4 pt-16 sm:px-6">
+        <div className="flex flex-col gap-8 border-b border-white/10 pb-14 lg:flex-row lg:items-end lg:justify-between">
+          <h2 className="max-w-[14ch] font-display text-[clamp(2.4rem,6vw,4.5rem)] font-extrabold leading-[0.95] tracking-[-0.045em]">
+            Got a question? <span className="text-spectrum">Ask a human.</span>
+          </h2>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/contact" className="btn btn-lime">Contact us</Link>
+            <a href={`mailto:${site.contact.support}`} className="btn btn-ghost-ink">{site.contact.support}</a>
+          </div>
+        </div>
+      </div>
+      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div>
             <Logo reversed />
@@ -42,19 +54,19 @@ export async function Footer() {
           </div>
 
           <nav aria-labelledby="foot-shop">
-            <h2 id="foot-shop" className="text-[11px] font-bold uppercase tracking-[0.16em] text-duv-cyan">
+            <h2 id="foot-shop" className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky">
               Shop
             </h2>
             <ul className="mt-4 flex flex-col gap-2.5 text-[14px]">
               {(await visibleCategories()).map((c) => (
                 <li key={c.id}>
-                  <Link className="text-white/75 transition-colors hover:text-white" href={`/shop/${c.id}`}>
+                  <Link className="text-white/70 transition-colors hover:text-lime" href={`/shop/${c.id}`}>
                     {c.name}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link className="text-white/75 transition-colors hover:text-white" href="/shop">
+                <Link className="text-white/70 transition-colors hover:text-lime" href="/shop">
                   Everything
                 </Link>
               </li>
@@ -62,13 +74,13 @@ export async function Footer() {
           </nav>
 
           <nav aria-labelledby="foot-company">
-            <h2 id="foot-company" className="text-[11px] font-bold uppercase tracking-[0.16em] text-duv-amber">
+            <h2 id="foot-company" className="text-[11px] font-bold uppercase tracking-[0.16em] text-gold">
               Company
             </h2>
             <ul className="mt-4 flex flex-col gap-2.5 text-[14px]">
               {COMPANY.map((l) => (
                 <li key={l.href}>
-                  <Link className="text-white/75 transition-colors hover:text-white" href={l.href}>
+                  <Link className="text-white/70 transition-colors hover:text-lime" href={l.href}>
                     {l.label}
                   </Link>
                 </li>
@@ -77,13 +89,13 @@ export async function Footer() {
           </nav>
 
           <nav aria-labelledby="foot-policies">
-            <h2 id="foot-policies" className="text-[11px] font-bold uppercase tracking-[0.16em] text-duv-pink-plum">
+            <h2 id="foot-policies" className="text-[11px] font-bold uppercase tracking-[0.16em] text-flame">
               Policies
             </h2>
             <ul className="mt-4 flex flex-col gap-2.5 text-[14px]">
               {POLICIES.map((l) => (
                 <li key={l.href}>
-                  <Link className="text-white/75 transition-colors hover:text-white" href={l.href}>
+                  <Link className="text-white/70 transition-colors hover:text-lime" href={l.href}>
                     {l.label}
                   </Link>
                 </li>
@@ -92,9 +104,9 @@ export async function Footer() {
           </nav>
         </div>
 
-        <div className="mt-12 flex flex-col gap-6 border-t border-white/15 pt-8 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-12 flex flex-col gap-6 border-t border-white/10 pt-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-1 text-[13.5px] text-white/70">
-            <a className="font-semibold text-white hover:text-duv-amber" href={`mailto:${site.contact.support}`}>
+            <a className="font-semibold text-white hover:text-lime" href={`mailto:${site.contact.support}`}>
               {site.contact.support}
             </a>
             <span>

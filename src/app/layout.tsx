@@ -5,24 +5,26 @@ import { site } from "@/lib/site";
 
 // Self-hosted: the storefront makes no third-party font request, which keeps
 // the page fast and keeps visitor IPs off someone else's server.
-const jakarta = localFont({
-  variable: "--font-jakarta",
+const body = localFont({
+  variable: "--font-body",
   display: "swap",
   src: [
-    { path: "../fonts/PlusJakartaSans-400.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/PlusJakartaSans-500.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/PlusJakartaSans-700.woff2", weight: "700", style: "normal" },
-    { path: "../fonts/PlusJakartaSans-800.woff2", weight: "800", style: "normal" },
+    { path: "../fonts/inter-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/inter-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/inter-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/inter-latin-700-normal.woff2", weight: "700", style: "normal" },
   ],
 });
 
-const gabarito = localFont({
-  variable: "--font-gabarito",
+// Display face. Bricolage Grotesque has the slightly quirky, inky terminals
+// that keep big headlines from reading as a generic tech template.
+const head = localFont({
+  variable: "--font-head",
   display: "swap",
   src: [
-    { path: "../fonts/Gabarito-700.woff2", weight: "700", style: "normal" },
-    { path: "../fonts/Gabarito-800.woff2", weight: "800", style: "normal" },
-    { path: "../fonts/Gabarito-900.woff2", weight: "900", style: "normal" },
+    { path: "../fonts/bricolage-grotesque-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/bricolage-grotesque-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/bricolage-grotesque-latin-800-normal.woff2", weight: "800", style: "normal" },
   ],
 });
 
@@ -49,7 +51,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFFCF8",
+  themeColor: "#0F0D1F",
   width: "device-width",
   initialScale: 1,
 };
@@ -64,7 +66,7 @@ export const viewport: Viewport = {
  */
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${gabarito.variable}`}>
+    <html lang="en" className={`${body.variable} ${head.variable}`}>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );
