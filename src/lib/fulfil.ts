@@ -2,6 +2,7 @@ import { stripeClient } from "@/lib/stripe";
 import { sendConfirmationEmail, sendLowStockEmail, sendNewOrderEmail } from "@/lib/email";
 import { applyStockForOrder, lowStockCrossings } from "@/lib/products-repo";
 import { site } from "@/lib/site";
+import { pushStockSafe } from "@/lib/ebay-sync";
 
 /**
  * Turning a paid Checkout Session into an order: stock, shop notification,
@@ -49,6 +50,8 @@ export async function fulfil(stripe: StripeClient, sessionId: string): Promise<"
         console.log(`[stock] ${s.id} already counted — retry ignored`);
       } else if (moves.length > 0) {
         console.log(`[stock] ${s.id}: ${moves.map((m) => `${m.sku} ${m.before}→${m.after}`).join(", ")}`);
+        // Keep eBay in step so the same last unit can't sell twice.
+        await pushStockSafe(moves.map((m) => m.sku));
         const low = await lowStockCrossings(moves);
         if (low.length > 0) {
           const sent = await sendLowStockEmail({ to: site.contact.admin, items: low, orderRef });
