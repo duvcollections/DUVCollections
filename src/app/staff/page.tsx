@@ -3,13 +3,13 @@ import Link from "next/link";
 import { Logo } from "@/components/Mark";
 
 export const metadata: Metadata = {
-  title: "Staff sign-in · DUV Collections",
+  title: "Staff sign-in",
   robots: { index: false, follow: false },
 };
 
 const STEPS = [
   { n: "1", t: "Enter your work email", d: "Use the address the owner added to the staff list." },
-  { n: "2", t: "Check your inbox", d: "A 6-digit code arrives within a minute. It expires after 10 minutes." },
+  { n: "2", t: "Check your inbox", d: "A one-time code arrives within a minute." },
   { n: "3", t: "You're in", d: "Orders, products, shipping and reports — one place." },
 ];
 
