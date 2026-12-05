@@ -93,6 +93,18 @@ export async function POST(req: NextRequest) {
         },
       })),
 
+      // Stripe's page in the DUV look. Set per session so it can't drift from
+      // the site, and needs no dashboard access to change.
+      branding_settings: {
+        display_name: site.name,
+        background_color: "#f7f5f1",
+        button_color: "#0f0d1f",
+        border_style: "pill",
+        font_family: "inter",
+        logo: { type: "url", url: `${site.url}/brand/logo/duv-logo.png` },
+        icon: { type: "url", url: `${site.url}/brand/icon/duv-mark-512.png` },
+      },
+
       phone_number_collection: { enabled: true },
       billing_address_collection: "auto",
       allow_promotion_codes: true,
