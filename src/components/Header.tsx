@@ -37,6 +37,9 @@ export function Header({ menu }: { menu: Menu }) {
   const path = usePathname() ?? "";
   const megaRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // When the pointer has just opened the menu by hovering, the click that
+  // follows must not immediately toggle it shut again.
+  const hoverOpenedAt = useRef(0);
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8);
@@ -72,6 +75,7 @@ export function Header({ menu }: { menu: Menu }) {
   // diagonally into the panel doesn't snap it shut.
   const hoverOpen = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
+    if (!megaOpen) hoverOpenedAt.current = Date.now();
     setMegaOpen(true);
   };
   const hoverClose = () => {
@@ -121,7 +125,10 @@ export function Header({ menu }: { menu: Menu }) {
                 type="button"
                 aria-expanded={megaOpen}
                 aria-controls="mega-menu"
-                onClick={() => setMegaOpen((v) => !v)}
+                onClick={() => {
+                  if (Date.now() - hoverOpenedAt.current < 700) return;
+                  setMegaOpen((v) => !v);
+                }}
                 onMouseEnter={hoverOpen}
                 className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[14px] font-semibold transition-colors ${
                   megaOpen || shopActive ? "bg-white/10 text-white" : "text-white/75 hover:bg-white/8 hover:text-white"
