@@ -2,25 +2,20 @@
 
 import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import {
-  Environment,
-  Float,
-  Lightformer,
-  MeshDistortMaterial,
-  Sparkles,
-} from "@react-three/drei";
+import { Environment, Float, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { PhotoCard3D } from "./PhotoCard3D";
+import { GiftBox, Podium, PriceTag, SaleSticker, ShoppingBag } from "./StoreProps";
 
 export type HeroPhoto = { front: string; back?: string };
 
 /**
  * The homepage hero scene.
  *
- * Three real product photographs on floating cards, surrounded by objects that
- * stand for what the store sells: a gold ring (jewelry), a drop of flame ink
- * (printing), a glossy iris bead and a lime crystal. The whole cluster leans
- * toward the pointer and drifts upward as the page scrolls.
+ * A shop window: three real product photographs on floating cards above a lit
+ * display podium, with a shopping bag and a gift box standing on it and a
+ * price tag, a sale sticker and a gold ring floating around them. The whole
+ * display leans toward the pointer and drifts upward as the page scrolls.
  *
  * Lighting is built from Lightformers rather than an HDR file: no extra
  * download, and the reflections stay on-brand instead of showing someone
@@ -68,39 +63,36 @@ function Cluster({ photos }: { photos: HeroPhoto[] }) {
         </Float>
       )}
 
-      {/* gold ring */}
-      <Float speed={2} rotationIntensity={1.4} floatIntensity={1.1}>
-        <mesh position={[-1.75, -1.35, 0.9]} rotation={[1.1, 0.3, 0]}>
+      {/* display podium the cards hover over */}
+      <group position={[0, -1.6, 0.2]} scale={[0.82, 1, 0.82]}>
+        <Podium />
+      </group>
+
+      {/* standing on the podium */}
+      <group position={[-1.6, -0.98, 0.85]} rotation={[0, 0.45, 0]} scale={0.85}>
+        <ShoppingBag />
+      </group>
+      <group position={[1.65, -1.16, 0.8]} rotation={[0, -0.5, 0]} scale={0.78}>
+        <GiftBox />
+      </group>
+
+      {/* floating around the display */}
+      <Float speed={2} rotationIntensity={0.8} floatIntensity={1.1}>
+        <group position={[-1.35, 1.85, 0.5]} rotation={[0.1, 0.3, 0.28]} scale={0.9}>
+          <PriceTag />
+        </group>
+      </Float>
+      <Float speed={1.7} rotationIntensity={0.6} floatIntensity={1}>
+        <group position={[1.55, 1.8, 0.3]} rotation={[0.1, -0.35, -0.2]}>
+          <SaleSticker />
+        </group>
+      </Float>
+      <Float speed={2.2} rotationIntensity={1.2} floatIntensity={0.9}>
+        <mesh position={[0.55, -1.05, 1.6]} rotation={[1.2, 0.2, 0.3]} scale={0.6}>
           <torusGeometry args={[0.42, 0.12, 48, 120]} />
           <meshPhysicalMaterial color="#FFC34D" metalness={0.72} roughness={0.2} clearcoat={1} envMapIntensity={1.6} emissive="#5a3a00" emissiveIntensity={0.25} />
         </mesh>
       </Float>
-
-      {/* flame ink drop */}
-      <Float speed={1.8} rotationIntensity={0.6} floatIntensity={1.4}>
-        <mesh position={[1.05, 1.85, 0.3]}>
-          <sphereGeometry args={[0.34, 64, 64]} />
-          <MeshDistortMaterial color="#FF4F6E" roughness={0.12} metalness={0.1} distort={0.38} speed={2.2} />
-        </mesh>
-      </Float>
-
-      {/* iris bead */}
-      <Float speed={1.5} rotationIntensity={0.5} floatIntensity={1}>
-        <mesh position={[1.85, -1.3, 0.75]}>
-          <sphereGeometry args={[0.4, 64, 64]} />
-          <meshPhysicalMaterial color="#6246FF" roughness={0.08} metalness={0.2} clearcoat={1} clearcoatRoughness={0.05} />
-        </mesh>
-      </Float>
-
-      {/* lime crystal */}
-      <Float speed={2.4} rotationIntensity={2} floatIntensity={1.2}>
-        <mesh position={[-0.55, 1.75, 0.6]}>
-          <octahedronGeometry args={[0.26, 0]} />
-          <meshStandardMaterial color="#D4FF4A" roughness={0.25} emissive="#7a9a10" emissiveIntensity={0.35} flatShading />
-        </mesh>
-      </Float>
-
-      <Sparkles count={46} scale={[7, 5, 3]} size={2.2} speed={0.35} color="#D4FF4A" opacity={0.7} />
     </group>
   );
 }
@@ -117,20 +109,22 @@ export default function HeroScene({
     <Canvas
       frameloop={active ? "always" : "never"}
       dpr={[1, 1.75]}
-      camera={{ position: [0, 0, 6.2], fov: 42 }}
+      camera={{ position: [0, 0.9, 6.4], fov: 42 }}
+      onCreated={({ camera }) => camera.lookAt(0, 0, 0)}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       aria-hidden="true"
     >
       <ambientLight intensity={0.55} />
       <directionalLight position={[3, 4, 5]} intensity={1.4} />
-      <pointLight position={[-4, -2, 2]} intensity={18} color="#6246FF" />
-      <pointLight position={[4, 2, 1]} intensity={14} color="#FF4F6E" />
+      <spotLight position={[0, 6, 3]} angle={0.55} penumbra={0.8} intensity={60} color="#ffffff" />
+      <pointLight position={[-4, -2, 2]} intensity={12} color="#6246FF" />
+      <pointLight position={[4, 2, 1]} intensity={10} color="#FF4F6E" />
       <Cluster photos={photos} />
       <Environment resolution={256}>
         <Lightformer form="rect" intensity={3} position={[0, 4, 3]} scale={[8, 2, 1]} color="#ffffff" />
         <Lightformer form="rect" intensity={2.2} position={[-5, 0, 1]} rotation-y={Math.PI / 2} scale={[6, 3, 1]} color="#9C8CFF" />
         <Lightformer form="rect" intensity={2.2} position={[5, -1, 1]} rotation-y={-Math.PI / 2} scale={[6, 3, 1]} color="#FF8A9E" />
-        <Lightformer form="ring" intensity={1.5} position={[0, -3, 4]} scale={2.5} color="#D4FF4A" />
+        <Lightformer form="rect" intensity={1.2} position={[0, -3, 4]} scale={[6, 1, 1]} color="#ffffff" />
       </Environment>
     </Canvas>
   );

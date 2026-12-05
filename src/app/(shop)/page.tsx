@@ -113,8 +113,12 @@ export default async function Home() {
     <>
       {/* ================================================================ HERO */}
       <section className="relative isolate overflow-hidden bg-ink text-white">
-        <div className="bg-grid-ink absolute inset-0" aria-hidden="true" />
-        <div className="aura -left-32 top-10 h-[420px] w-[420px] bg-iris/45" aria-hidden="true" />
+        {/* Shop-window lighting: a soft spotlight over the display, not a starfield. */}
+        <div
+          className="absolute inset-0 bg-[radial-gradient(ellipse_42%_55%_at_72%_12%,rgba(255,255,255,0.13),transparent_70%)]"
+          aria-hidden="true"
+        />
+        <div className="aura -left-32 top-10 h-[420px] w-[420px] bg-iris/35" aria-hidden="true" />
         <div className="aura right-[-120px] top-[30%] h-[380px] w-[380px] bg-flame/30" aria-hidden="true" />
         <div className="aura bottom-[-160px] left-[35%] h-[300px] w-[300px] bg-sky/20" aria-hidden="true" />
 
