@@ -36,19 +36,21 @@ export default function Returns() {
       <h2>How to start a return</h2>
       <ol>
         <li>
-          Email <a href={`mailto:${site.contact.support}`}>{site.contact.support}</a> with your
-          order number and what you want to return.
+          Open your order (the link in your order or shipping email, <a href="/orders">order tracking</a>,
+          or <a href="/account">your account</a>) and choose <strong>Start a return</strong>. Pick the
+          items and tell us why. Prefer email? Write to{" "}
+          <a href={`mailto:${site.contact.support}`}>{site.contact.support}</a> with your order number.
         </li>
         <li>
-          We reply {site.contact.responseTime} with a return address and an RMA number. Do not
-          ship anything back before you have that number — unlabelled returns are very hard to
-          match to an order.
+          We review it {site.contact.responseTime} and email you a <strong>prepaid return label</strong>{" "}
+          with a return number (R-…). Please don&rsquo;t ship anything before you have it — unlabelled
+          returns are very hard to match to an order.
         </li>
         <li>
-          Pack the item securely, write the RMA number on the outside, and send it with a tracked
-          service within <strong>{P.rmaValidDays} days</strong> of the RMA being issued. Keep the
-          tracking number — <strong>proof of delivery back to us is your responsibility</strong>,
-          and we cannot refund a parcel that never arrives.
+          Print the label, attach it to the securely packed parcel and drop it off within{" "}
+          <strong>{P.rmaValidDays} days</strong>. The label is tracked, so you can follow it back to us.
+          If the return is a change of mind, the label&rsquo;s cost comes off your refund (see the table below);
+          if the item was faulty or wrong, it&rsquo;s on us.
         </li>
         <li>
           We inspect on arrival and refund within <strong>3 business days</strong>. Your bank may
@@ -56,7 +58,7 @@ export default function Returns() {
         </li>
       </ol>
       <p>
-        Returns arriving without an RMA number, after the {P.rmaValidDays}-day window, or in a
+        Returns arriving without a return number, after the {P.rmaValidDays}-day window, or in a
         condition that does not match what was described, may be refused or refunded in part. We
         will always email you photographs and an explanation before we do either — you will never
         find out by seeing a smaller number than you expected.

@@ -547,6 +547,101 @@ export async function sendLoginCode(o: { to: string; code: string }): Promise<Se
   return send(resend, { to: o.to, subject: `${o.code} is your ${site.name} sign-in code`, html });
 }
 
+/* ------------------------------------------------------------------ returns */
+
+const returnFooter = () =>
+  `${escapeHtml(site.legalName)} · ${escapeHtml(site.contact.support)}<br>About a return you started at duvcollections.com.`;
+
+export async function sendReturnReceivedEmail(o: {
+  to: string;
+  orderRef: string;
+  returnId: number;
+  items: { title: string; qty: number }[];
+  reasonLabel: string;
+}): Promise<SendResult> {
+  const resend = await client();
+  if (!resend) return { ok: false, error: NOT_CONFIGURED };
+  const rows = o.items.map((i) => `<li style="margin:4px 0">${escapeHtml(i.title)} × ${i.qty}</li>`).join("");
+  const html = shell({
+    eyebrow: `Return R-${o.returnId} · Order ${o.orderRef}`,
+    heading: "We've got your return request",
+    footer: returnFooter(),
+    body: `
+      <p style="font-size:15px;line-height:1.7;color:${INK.muted};margin:16px 0 0">
+        Thanks for letting us know. We'll review it within one business day and email you a
+        prepaid return label — please don't send anything back until it arrives.</p>
+      <ul style="font-size:14.5px;line-height:1.6;color:${INK.plum};padding-left:20px;margin:16px 0">${rows}</ul>
+      <p style="font-size:13.5px;color:${INK.muted}">Reason: ${escapeHtml(o.reasonLabel)}</p>`,
+  });
+  return send(resend, { from: site.contact.supportFrom, to: o.to, subject: `Return request received — order ${o.orderRef}`, html });
+}
+
+export async function sendReturnApprovedEmail(o: {
+  to: string;
+  orderRef: string;
+  returnId: number;
+  labelUrl: string;
+  carrier: string;
+  tracking: string;
+  weCover: boolean;
+  labelCost: number;
+  note: string;
+}): Promise<SendResult> {
+  const resend = await client();
+  if (!resend) return { ok: false, error: NOT_CONFIGURED };
+  const html = shell({
+    eyebrow: `Return R-${o.returnId} · Order ${o.orderRef}`,
+    heading: "Your return is approved — here's your label",
+    footer: returnFooter(),
+    body: `
+      <p style="font-size:15px;line-height:1.7;color:${INK.muted};margin:16px 0 0">
+        Print the label, tape it to the parcel over any old labels, and drop it at ${escapeHtml(o.carrier || "the carrier")}.
+        No printer? Most ${escapeHtml(o.carrier || "carrier")} counters can print it for you from this email.</p>
+      <div style="margin:22px 0 8px">${button(o.labelUrl, "Download return label")}</div>
+      <p style="font-size:13.5px;color:${INK.muted};line-height:1.7">Tracking: <strong style="color:${INK.plum}">${escapeHtml(o.tracking)}</strong></p>
+      <p style="font-size:14px;color:${INK.muted};line-height:1.7">
+        ${
+          o.weCover
+            ? "The label is on us. Once the parcel reaches us we'll refund you in full, back to the way you paid."
+            : `As our returns policy explains, the label cost (${money(o.labelCost)}) is deducted from your refund. We'll refund the rest once the parcel reaches us.`
+        }</p>
+      ${o.note ? `<p style="font-size:14px;color:${INK.plum};line-height:1.7;background:${INK.shell};padding:14px 16px;border-radius:12px">${escapeHtml(o.note)}</p>` : ""}`,
+  });
+  return send(resend, { from: site.contact.supportFrom, to: o.to, subject: `Return label for order ${o.orderRef}`, html });
+}
+
+export async function sendReturnRejectedEmail(o: { to: string; orderRef: string; returnId: number; note: string }): Promise<SendResult> {
+  const resend = await client();
+  if (!resend) return { ok: false, error: NOT_CONFIGURED };
+  const html = shell({
+    eyebrow: `Return R-${o.returnId} · Order ${o.orderRef}`,
+    heading: "About your return request",
+    footer: returnFooter(),
+    body: `
+      <p style="font-size:15px;line-height:1.7;color:${INK.muted};margin:16px 0 0">We've looked at your request and can't accept this return.</p>
+      ${o.note ? `<p style="font-size:14.5px;color:${INK.plum};line-height:1.7;background:${INK.shell};padding:14px 16px;border-radius:12px">${escapeHtml(o.note)}</p>` : ""}
+      <p style="font-size:14px;color:${INK.muted};line-height:1.7">If you think we've got this wrong, just reply — a person reads every message.</p>`,
+  });
+  return send(resend, { from: site.contact.supportFrom, to: o.to, subject: `Your return request — order ${o.orderRef}`, html });
+}
+
+/** Tells the shop a return was requested. */
+export async function sendReturnNotice(o: { orderRef: string; returnId: number; email: string; reasonLabel: string; details: string; items: { title: string; qty: number }[] }): Promise<SendResult> {
+  const resend = await client();
+  if (!resend) return { ok: false, error: NOT_CONFIGURED };
+  const html = shell({
+    eyebrow: "Return requested",
+    heading: `R-${o.returnId} — order ${o.orderRef}`,
+    internal: true,
+    body: `
+      <p style="font-size:14.5px;color:${INK.plum};line-height:1.7">${escapeHtml(o.email)} · ${escapeHtml(o.reasonLabel)}</p>
+      <ul style="font-size:14px;color:${INK.plum}">${o.items.map((i) => `<li>${escapeHtml(i.title)} × ${i.qty}</li>`).join("")}</ul>
+      ${o.details ? `<p style="font-size:14px;color:${INK.muted};white-space:pre-wrap">${escapeHtml(o.details)}</p>` : ""}
+      <div style="margin:20px 0">${button(`${site.url}/admin/returns/${o.returnId}`, "Review in admin")}</div>`,
+  });
+  return send(resend, { to: site.contact.support, replyTo: o.email, subject: `Return requested — ${o.orderRef} (${o.reasonLabel})`, html });
+}
+
 /* ------------------------------------------------------------ back in stock */
 
 export async function sendBackInStockEmail(o: {

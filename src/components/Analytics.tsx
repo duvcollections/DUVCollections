@@ -1,44 +1,99 @@
+"use client";
+
+import Link from "next/link";
 import Script from "next/script";
+import { useEffect, useState } from "react";
 
 /**
- * Plausible, loaded only when a domain is configured.
+ * Cloudflare Web Analytics, loaded only after the visitor agrees.
  *
- * Two deliberate choices:
- *
- * 1. The domain comes from an environment variable, so the script is simply
- *    absent until you subscribe. No dead request, no console error, and nothing
- *    to remove later.
- * 2. Plausible sets no cookies and stores no personal data, which is why there
- *    is no consent banner anywhere on this site. Swapping in Google Analytics
- *    would change that — GA needs one, and the absence of one becomes a
- *    compliance problem rather than a missing feature.
- *
- * `defer` plus `afterInteractive` keeps it off the critical path; the script is
- * about 1KB and does not touch our CPU budget in the Worker, because it runs in
- * the browser and is served from Plausible's own CDN.
+ * It sets no cookies and collects no personal data, but we still ask: the
+ * choice is remembered in this browser ("duv-consent": "yes" | "no") and can
+ * be changed from the privacy policy page. Declining loads nothing at all.
  */
+const TOKEN = "43fb24a14cdc480da59bfacfef03e961";
+const KEY = "duv-consent";
+
 export function Analytics() {
-  const domain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
-  if (!domain) return null;
+  const [choice, setChoice] = useState<"yes" | "no" | null | "unknown">("unknown");
+
+  useEffect(() => {
+    let v: string | null = null;
+    try {
+      v = localStorage.getItem(KEY);
+    } catch {}
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of a browser-only value
+    setChoice(v === "yes" || v === "no" ? v : null);
+    const reopen = () => setChoice(null);
+    window.addEventListener("duv-consent-reopen", reopen);
+    return () => window.removeEventListener("duv-consent-reopen", reopen);
+  }, []);
+
+  const decide = (v: "yes" | "no") => {
+    try {
+      localStorage.setItem(KEY, v);
+    } catch {}
+    setChoice(v);
+  };
 
   return (
-    <Script
-      defer
-      strategy="afterInteractive"
-      data-domain={domain}
-      src="https://plausible.io/js/script.tagged-events.outbound-links.js"
-    />
+    <>
+      {choice === "yes" && (
+        <Script
+          defer
+          strategy="afterInteractive"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: TOKEN })}
+        />
+      )}
+      {choice === null && (
+        <div
+          role="dialog"
+          aria-label="Analytics choice"
+          className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl rounded-[22px] bg-ink p-4 text-white shadow-2xl ring-1 ring-white/10 sm:bottom-5 sm:p-5"
+        >
+          <p className="text-[14px] leading-relaxed text-on-ink">
+            <span className="font-bold text-white">Can we count your visit?</span> We use privacy-friendly
+            analytics — no ads, no tracking cookies, nothing sold — to see which pages help.{" "}
+            <Link href="/policies/privacy" className="font-semibold text-lime underline underline-offset-4">Privacy policy</Link>
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button type="button" onClick={() => decide("yes")} className="rounded-full bg-lime px-5 py-2 text-[14px] font-bold text-ink">
+              That&rsquo;s fine
+            </button>
+            <button type="button" onClick={() => decide("no")} className="rounded-full px-5 py-2 text-[14px] font-bold text-white ring-1 ring-white/20 hover:bg-white/10">
+              No thanks
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Lets the privacy page reopen the banner. */
+export function ConsentSettingsButton() {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        try {
+          localStorage.removeItem(KEY);
+        } catch {}
+        window.dispatchEvent(new Event("duv-consent-reopen"));
+      }}
+      className="font-semibold text-iris underline underline-offset-4"
+    >
+      Change my analytics choice
+    </button>
   );
 }
 
 /**
- * Report a conversion.
- *
- * Safe to call when analytics is switched off — `plausible` simply won't exist
- * and this becomes a no-op rather than a crash.
+ * Report a conversion. Cloudflare Web Analytics has no custom events, so this
+ * is a no-op kept for the existing call sites.
  */
 export function trackEvent(name: string, props?: Record<string, string | number | boolean>) {
-  if (typeof window === "undefined") return;
-  const fn = (window as unknown as { plausible?: (n: string, o?: unknown) => void }).plausible;
-  if (typeof fn === "function") fn(name, props ? { props } : undefined);
+  void name;
+  void props;
 }

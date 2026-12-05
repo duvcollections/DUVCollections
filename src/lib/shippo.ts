@@ -210,7 +210,8 @@ type RawRate = {
   attributes?: string[];
 };
 
-export async function getRates(order: Order, parcel: Parcel): Promise<ShippoRate[]> {
+/** Rates for a parcel. `isReturn` makes it a return label: customer → us, addresses swapped by Shippo. */
+export async function getRates(order: Order, parcel: Parcel, isReturn = false): Promise<ShippoRate[]> {
   const key = await shippoKey();
   if (!key) throw new ShippoError("Shippo isn't connected — add SHIPPO_API_KEY to switch on live rates.");
 
@@ -231,6 +232,7 @@ export async function getRates(order: Order, parcel: Parcel): Promise<ShippoRate
     ],
     // Synchronous: we want the rates in this request, not a callback.
     async: false,
+    ...(isReturn ? { extra: { is_return: true } } : {}),
   };
 
   const shipment = await call<{ rates?: RawRate[]; messages?: unknown; status?: string }>("/shipments/", {

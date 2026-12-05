@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PolicyLayout } from "@/components/PolicyLayout";
 import { site } from "@/lib/site";
+import { ConsentSettingsButton } from "@/components/Analytics";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -51,7 +52,32 @@ export default function Privacy() {
             <td>Private storage, not publicly listable</td>
           </tr>
           <tr>
-            <td>Aggregate page views</td>
+            <td>Account email, sign-in sessions and saved addresses</td>
+            <td>To let you sign in with an emailed code, see your orders and check out faster</td>
+            <td>Our database (codes and session tokens are stored only as one-way hashes)</td>
+          </tr>
+          <tr>
+            <td>Reviews you write</td>
+            <td>To show other shoppers; your first name and last initial are published, your email never is</td>
+            <td>Our database</td>
+          </tr>
+          <tr>
+            <td>Email for a back-in-stock alert</td>
+            <td>To send one email when that product returns</td>
+            <td>Our database</td>
+          </tr>
+          <tr>
+            <td>Newsletter email and the time you agreed</td>
+            <td>To send the emails you signed up for, and prove you asked for them</td>
+            <td>Our database</td>
+          </tr>
+          <tr>
+            <td>Support messages and return requests</td>
+            <td>To answer you and process the return</td>
+            <td>Our database and our email inbox</td>
+          </tr>
+          <tr>
+            <td>Aggregate page views (only if you say yes)</td>
             <td>To see which products people look at</td>
             <td>Cloudflare Web Analytics</td>
           </tr>
@@ -70,19 +96,20 @@ export default function Privacy() {
       </ul>
 
       <h2>Cookies and analytics</h2>
-      <p>
-        This site does not use advertising or tracking cookies, which is why you are not being
-        asked to dismiss a consent banner.
-      </p>
-      <p>We use exactly two kinds of browser storage:</p>
+      <p>This site uses no advertising or cross-site tracking cookies. What it does store:</p>
       <ul>
         <li>
-          <strong>Your cart</strong>, stored in your own browser so it survives a refresh. It
-          never leaves your device until you check out.
+          <strong>Your cart, wishlist and ZIP code</strong>, kept in your own browser so they survive a
+          refresh. They never leave your device until you check out.
         </li>
         <li>
-          <strong>Cloudflare Web Analytics</strong>, which counts page views without cookies and
-          without building a profile of you across sites.
+          <strong>A sign-in cookie</strong> (<code>duv_session</code>), only if you sign in to your
+          account. It holds a random token, lasts 30 days, and is deleted when you sign out.
+        </li>
+        <li>
+          <strong>Your analytics choice.</strong> We ask once whether we may count your visit with
+          Cloudflare Web Analytics, which sets no cookies and builds no profile of you. If you say
+          no, the analytics script is never loaded. <ConsentSettingsButton />
         </li>
       </ul>
 
@@ -176,9 +203,15 @@ export default function Privacy() {
 
       <h2>Marketing email</h2>
       <p>
-        We only email you about an order you placed, unless you explicitly opt in to hear about
-        new stock. If you do opt in, every message carries a one-click unsubscribe that works
+        We email you about orders you place and things you ask for (a sign-in code, a
+        back-in-stock alert, a reply to your message). Newsletter emails go only to people who
+        ticked the consent box, and every one carries a one-click unsubscribe that works
         immediately.
+      </p>
+      <p>
+        If you enter your email at checkout and don&rsquo;t finish, we may send up to two reminders
+        about that cart — one about three hours later and one the next day — and then stop. Reply
+        &ldquo;unsubscribe&rdquo; to either and we won&rsquo;t send the second.
       </p>
 
       <h2>Changes to this policy</h2>
