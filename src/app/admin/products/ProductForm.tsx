@@ -9,6 +9,7 @@ const CATEGORIES = [
   { id: "printing-supplies", name: "Printing Supplies" },
   { id: "jewelry", name: "Jewelry" },
   { id: "eyewear", name: "Eyewear" },
+  { id: "fan-gear", name: "World Cup 2026" },
 ];
 
 const ART = ["film-roll","film-sheet-gold","film-sheet-silver","powder","ink","paper","vinyl",

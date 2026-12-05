@@ -57,7 +57,7 @@ export async function generateMetadata({
       // Only absolute URLs work here — a relative path renders as no preview
       // at all rather than as a broken image, so the omission is easy to miss.
       ...(() => {
-        const shots = photoUrls(p.sku, p.images).filter((u) => u.startsWith("http"));
+        const shots = photoUrls(p.sku, p.images).map((u) => (u.startsWith("http") ? u : site.url + u));
         return shots.length ? { images: shots.slice(0, 4) } : {};
       })(),
     },
@@ -88,7 +88,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
     description: p.description,
     // Google requires an absolute URL here, and rejects a Product offer that
     // has no image at all. Listing every photo lets it pick the best crop.
-    ...(photos.length ? { image: photos.filter((u) => u.startsWith("http")) } : {}),
+    ...(photos.length ? { image: photos.map((u) => (u.startsWith("http") ? u : site.url + u)) } : {}),
     brand: { "@type": "Brand", name: site.name },
     mpn: p.mpn,
     ...(p.upc ? { gtin12: p.upc } : {}),

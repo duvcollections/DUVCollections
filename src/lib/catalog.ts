@@ -63,7 +63,7 @@ export function availability(p: Product): Availability {
   return "in-stock";
 }
 
-export type CategoryId = "printing-supplies" | "jewelry" | "eyewear" | "mens-tshirts";
+export type CategoryId = "printing-supplies" | "jewelry" | "eyewear" | "fan-gear" | "mens-tshirts";
 
 import { getDb } from "@/lib/db";
 
@@ -211,6 +211,17 @@ export const categories = [
     accent: "var(--color-duv-amber)",
   },
   {
+    id: "fan-gear" as const,
+    name: "World Cup 2026",
+    short: "World Cup",
+    blurb: "Officially licensed FIFA World Cup 2026 caps and keychains, including Dallas host city editions.",
+    long:
+      "FIFA World Cup 2026 merchandise — flat-bill caps and keychains, with Dallas host city editions. " +
+      "Every piece is brand new, and the licensed items carry their FIFA authenticity stickers or tags.",
+    tint: "var(--color-tint-gifts)",
+    accent: "var(--color-duv-pink)",
+  },
+  {
     id: "mens-tshirts" as const,
     name: "Men's T-Shirts",
     short: "T-Shirts",
@@ -245,9 +256,12 @@ export const subcategoryLabels: Record<string, string> = {
   pendants: "Pendants",
   earrings: "Earrings",
   bangles: "Bangles",
+  bracelets: "Bracelets",
   rings: "Rings",
   "nose-jewelry": "Nose Jewelry",
   sunglasses: "Sunglasses",
+  caps: "Caps",
+  keychains: "Keychains",
 };
 
 export const getCategory = (id: string) => categories.find((c) => c.id === id);
