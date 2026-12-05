@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdmin, AccessError } from "@/lib/access";
 import { Logo } from "@/components/Mark";
 import { AdminSidebar, AdminTopBar } from "./AdminNav";
+import { openAlerts } from "@/lib/monitor";
 
 export const metadata: Metadata = {
   title: { default: "Staff", template: "%s · DUV Staff" },
@@ -27,6 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <AdminSidebar who={who} />
       <div className="min-w-0 flex-1">
         <AdminTopBar who={who} />
+        <AlertBanner />
         <main id="main" className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10 print:max-w-none print:p-0">
           {children}
         </main>
@@ -58,5 +60,21 @@ function NotSignedIn({ message }: { message: string }) {
         </Link>
       </div>
     </main>
+  );
+}
+
+/** A thin strip across every admin page while anything needs attention. */
+async function AlertBanner() {
+  const alerts = (await openAlerts()).filter((a) => a.severity !== "info");
+  if (alerts.length === 0) return null;
+  const urgent = alerts.filter((a) => a.severity === "urgent").length;
+  return (
+    <Link
+      href="/admin/alerts"
+      className={`block px-4 py-2.5 text-center text-[13.5px] font-bold print:hidden ${urgent ? "bg-flame text-white" : "bg-gold text-ink"}`}
+    >
+      {urgent ? `${urgent} urgent issue${urgent === 1 ? "" : "s"}` : `${alerts.length} thing${alerts.length === 1 ? "" : "s"} need${alerts.length === 1 ? "s" : ""} attention`}
+      {" "}— {alerts[0].title} →
+    </Link>
   );
 }

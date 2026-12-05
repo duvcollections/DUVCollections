@@ -547,6 +547,65 @@ export async function sendLoginCode(o: { to: string; code: string }): Promise<Se
   return send(resend, { to: o.to, subject: `${o.code} is your ${site.name} sign-in code`, html });
 }
 
+/* --------------------------------------------------------------- monitoring */
+
+export async function sendAlertEmail(o: { title: string; detail: string; link: string }): Promise<SendResult> {
+  const resend = await client();
+  if (!resend) return { ok: false, error: NOT_CONFIGURED };
+  const html = shell({
+    eyebrow: "Store alert · urgent",
+    heading: o.title,
+    internal: true,
+    body: `
+      <p style="font-size:15px;line-height:1.7;color:${INK.muted};margin:16px 0">${escapeHtml(o.detail)}</p>
+      <div style="margin:20px 0">${button(o.link, "Open in admin")}</div>`,
+  });
+  return send(resend, { to: site.contact.support, subject: `⚠ ${o.title}`, html });
+}
+
+export async function sendDailySummary(o: {
+  date: string;
+  orders: number;
+  revenue: number;
+  toShip: number;
+  alerts: { severity: string; title: string }[];
+  support: number;
+  reviews: number;
+  returns: number;
+  soldOut: number;
+}): Promise<SendResult> {
+  const resend = await client();
+  if (!resend) return { ok: false, error: NOT_CONFIGURED };
+  const row = (label: string, value: string, href: string) =>
+    `<tr><td style="padding:9px 0;border-bottom:1px solid ${INK.line};font-size:14px;color:${INK.muted}">${label}</td>
+      <td style="padding:9px 0;border-bottom:1px solid ${INK.line};text-align:right;font-size:15px;font-weight:800;color:${INK.plum}">
+      <a href="${site.url}${href}" style="color:${INK.plum};text-decoration:none">${value}</a></td></tr>`;
+  const alerts = o.alerts.length
+    ? `<p style="font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:${INK.pink};margin:24px 0 6px">Needs attention</p>
+       <ul style="padding-left:18px;margin:0;font-size:14px;line-height:1.7;color:${INK.plum}">${o.alerts
+         .slice(0, 8)
+         .map((a) => `<li>${a.severity === "urgent" ? "<strong>Urgent:</strong> " : ""}${escapeHtml(a.title)}</li>`)
+         .join("")}</ul>`
+    : `<p style="font-size:14px;color:${INK.muted};margin:20px 0 0">No open alerts. Everything checked out overnight.</p>`;
+  const html = shell({
+    eyebrow: `Morning summary · ${o.date}`,
+    heading: o.toShip ? `${o.toShip} order${o.toShip === 1 ? "" : "s"} to ship today` : "Nothing waiting to ship",
+    internal: true,
+    body: `
+      <table role="presentation" width="100%" style="border-collapse:collapse;margin-top:16px">
+        ${row("Orders in the last 24 hours", `${o.orders} · ${money(o.revenue)}`, "/admin/orders")}
+        ${row("Waiting to ship", String(o.toShip), "/admin/shipping")}
+        ${row("Support messages needing a reply", String(o.support), "/admin/support")}
+        ${row("Reviews to approve", String(o.reviews), "/admin/reviews")}
+        ${row("Return requests to review", String(o.returns), "/admin/returns")}
+        ${row("Products sold out", String(o.soldOut), "/admin/products")}
+      </table>
+      ${alerts}
+      <div style="margin:24px 0 4px">${button(`${site.url}/admin`, "Open the dashboard")}</div>`,
+  });
+  return send(resend, { to: site.contact.support, subject: `DUV morning summary — ${o.toShip} to ship, ${o.alerts.length} alert${o.alerts.length === 1 ? "" : "s"}`, html });
+}
+
 /* ------------------------------------------------------------------ returns */
 
 const returnFooter = () =>

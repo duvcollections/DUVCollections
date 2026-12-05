@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { secret } from "@/lib/stripe";
 import { sendDueCartFollowups } from "@/lib/cart-followups";
+import { reconcilePayments, checkUnshipped, checkEmailDns, maybeDailySummary, setState } from "@/lib/monitor";
 
 /**
  * Scheduled jobs. Called hourly by the small "duv-cron" Worker with the
@@ -22,6 +23,12 @@ export async function POST(req: NextRequest) {
   };
 
   await run("cartFollowups", sendDueCartFollowups);
+  await run("reconcilePayments", reconcilePayments);
+  await run("unshipped", checkUnshipped);
+  // DNS changes rarely; once every 6 hours is plenty.
+  if (new Date().getUTCHours() % 6 === 0) await run("emailDns", checkEmailDns);
+  await run("dailySummary", maybeDailySummary);
+  await setState("cron-last-run", new Date().toISOString());
 
   console.log("[cron] run", JSON.stringify(report));
   return NextResponse.json({ ok: true, report });

@@ -8,7 +8,13 @@ import { Logo } from "@/components/Mark";
 type Item = { href: string; label: string; icon: keyof typeof ICONS };
 
 export const NAV_GROUPS: { title: string | null; items: Item[] }[] = [
-  { title: null, items: [{ href: "/admin", label: "Dashboard", icon: "home" }] },
+  {
+    title: null,
+    items: [
+      { href: "/admin", label: "Dashboard", icon: "home" },
+      { href: "/admin/alerts", label: "Alerts", icon: "bell" },
+    ],
+  },
   {
     title: "Sell",
     items: [
@@ -51,6 +57,7 @@ const ICONS = {
   chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z",
   chat: "M4 5h16v11H9l-5 4V5Zm4 5h8M8 13h5",
+  bell: "M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2Zm4 4a2 2 0 0 0 4 0",
   undo: "M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3",
   pulse: "M3 12h4l3-7 4 14 3-7h4",
   mail: "M3 6h18v12H3zM3 7l9 6 9-6",
