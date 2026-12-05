@@ -7,13 +7,8 @@ import { CartView } from "./CartView";
 export const metadata: Metadata = { title: "Your cart", robots: { index: false } };
 
 /**
- * Static on purpose.
- *
- * Reading `searchParams` here would mark the whole route dynamic, and a dynamic
- * route is a full React render inside the Worker on every visit. The only thing
- * we needed from the query string was the "checkout cancelled" flag, which the
- * client component reads for itself — so the cart is now prerendered and served
- * from the asset cache.
+ * Rendered per request, like every shop route — see the note on `dynamic` in
+ * `(shop)/layout.tsx` for why nothing under the shop is prerendered any more.
  */
 export default function CartPage() {
   return (

@@ -27,6 +27,20 @@ const orgLd = {
   sameAs: [site.external.ebay],
 };
 
+/**
+ * Every storefront route renders per request. Do not remove this.
+ *
+ * Statically prerendered pages under this layout (/cart, /custom-printing,
+ * /faq, ...) sent Next's client router into an endless prefetch loop on the
+ * live Cloudflare deployment: an open tab re-requested `?_rsc=` for those two
+ * routes ~50 times a second, forever. On 2026-12-04 that burned through the
+ * Workers daily request quota (~250k requests from a single browser) and took
+ * the store offline. Dynamic routes never showed the problem, so the fix is to
+ * make every shop route dynamic. The cost is one Worker invocation per page
+ * view, which the paid plan covers many times over.
+ */
+export const dynamic = "force-dynamic";
+
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   // Only the fields the cart needs — the full catalogue never ships to the browser.
   // Only categories that actually contain something get a nav link — see
