@@ -363,7 +363,7 @@ export async function takeBaseline(): Promise<{ matched: number; updated: number
 // waits in Admin → Reviews like any other. eBay's automatic "delivered on time"
 // feedback isn't written by the buyer, so it's skipped.
 
-const EBAY_AUTO_FEEDBACK = /^order delivered on time with no problems\.?$/i;
+const EBAY_AUTO_FEEDBACK = /^order delivered on time with no (problems|issues)\.?$/i;
 const STARS: Record<string, number> = { Positive: 5, Neutral: 3, Negative: 1 };
 
 type Feedback = { id: string; itemId: string; user: string; text: string; type: string; time: string; itemTitle: string };
@@ -431,6 +431,7 @@ export async function importEbayFeedback(dryRun = false): Promise<{
   imported: number;
   byType: Record<string, number>;
   sample: { product: string; type: string; text: string }[];
+  unlinkedTitles?: { itemId: string; title: string; n: number; written: number }[];
 }> {
   const db = await getDb();
   if (!db) throw new Error("No database.");
@@ -444,9 +445,17 @@ export async function importEbayFeedback(dryRun = false): Promise<{
   let skippedAuto = 0, skippedEmpty = 0, unlinked = 0, linked = 0, imported = 0;
   const byType: Record<string, number> = {};
   const sample: { product: string; type: string; text: string }[] = [];
+  const unl = new Map<string, { itemId: string; title: string; n: number; written: number }>();
   for (const f of all) {
     const p = byItem.get(f.itemId);
-    if (!p) { unlinked++; continue; }
+    if (!p) {
+      unlinked++;
+      const u = unl.get(f.itemId) ?? { itemId: f.itemId, title: f.itemTitle, n: 0, written: 0 };
+      u.n++;
+      if (f.text && !EBAY_AUTO_FEEDBACK.test(f.text)) u.written++;
+      unl.set(f.itemId, u);
+      continue;
+    }
     if (!f.text) { skippedEmpty++; continue; }
     if (EBAY_AUTO_FEEDBACK.test(f.text)) { skippedAuto++; continue; }
     const rating = STARS[f.type];
@@ -466,5 +475,6 @@ export async function importEbayFeedback(dryRun = false): Promise<{
     if ((r as { meta?: { changes?: number } }).meta?.changes) imported++;
   }
   if (!dryRun) await setState("ebay-feedback-last", new Date().toISOString());
-  return { total: all.length, linked, skippedAuto, skippedEmpty, unlinked, imported, byType, sample };
+  const unlinkedTitles = dryRun ? [...unl.values()].sort((a, b) => b.n - a.n) : undefined;
+  return { total: all.length, linked, skippedAuto, skippedEmpty, unlinked, imported, byType, sample, unlinkedTitles };
 }
