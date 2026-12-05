@@ -236,7 +236,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                 Only {p.stock} left
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-duv-green-ink/10 px-3 py-1.5 text-[12.5px] font-bold text-duv-green-ink">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-duv-green-ink/[0.07] px-3 py-1.5 text-[12.5px] font-bold text-[#0b6331]">
                 <span className="h-1.5 w-1.5 rounded-full bg-duv-green-ink" aria-hidden="true" />
                 In stock, ships from Texas
               </span>

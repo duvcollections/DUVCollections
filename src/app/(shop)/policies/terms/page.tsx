@@ -129,9 +129,26 @@ export default function Terms() {
 
       <h2>9. Accounts</h2>
       <p>
-        Keep your password to yourself; you are responsible for activity under your account. Tell
-        us immediately if you think it has been compromised. We may suspend an account used for
-        fraud or abuse.
+        You can order as a guest. If you create an account, you sign in with a one-time code sent to
+        your email, so keeping that email account secure keeps your {site.name} account secure. Your
+        account shows orders placed with that email address and lets you save addresses. You can ask us
+        to close it and delete your saved addresses at any time.
+      </p>
+
+      <h2>9a. Reviews</h2>
+      <p>
+        Only customers who bought a product can review it. By submitting a review you confirm it is your
+        honest opinion of the product, and you give us a non-exclusive, royalty-free right to show it on
+        this site and in search results with your first name and last initial. We read every review before
+        it is published and may decline ones that are off-topic, abusive, contain personal information or
+        advertise something else — but we never edit a review&rsquo;s meaning or hide one for being negative.
+      </p>
+
+      <h2>9b. Emails you sign up for</h2>
+      <p>
+        Newsletter emails go only to people who opt in, and every one has a one-click unsubscribe.
+        Back-in-stock alerts are one email per product you ask about. Wishlists are kept in your own browser
+        and are not shared with us.
       </p>
 
       <h2>10. Limitation of liability</h2>

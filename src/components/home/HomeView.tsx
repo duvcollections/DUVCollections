@@ -328,7 +328,7 @@ export async function HomeView({
                   note: "On eBay as DUV Prints and Gifts USA, since 2023.",
                   bg: "bg-iris",
                   fg: "text-white",
-                  sub: "text-white/75",
+                  sub: "text-white",
                 },
                 {
                   n: 100,
@@ -353,9 +353,9 @@ export async function HomeView({
                   prefix: "$",
                   label: "for free shipping",
                   note: "Live carrier rates below that, quoted by ZIP in your cart.",
-                  bg: "bg-flame-deep",
+                  bg: "bg-flame-ink",
                   fg: "text-white",
-                  sub: "text-white/80",
+                  sub: "text-white",
                 },
               ].map((s, i) => (
                 <li key={s.label}>
@@ -406,7 +406,7 @@ export async function HomeView({
                       />
                       <span
                         className="font-display text-[14px] font-extrabold"
-                        style={{ color: x.c === "#FFC34D" ? "#9A6400" : x.c }}
+                        style={{ color: x.c === "#FFC34D" ? "#9A6400" : x.c === "#FF4F6E" ? "#C81A41" : x.c }}
                       >
                         0{i + 1}
                       </span>
