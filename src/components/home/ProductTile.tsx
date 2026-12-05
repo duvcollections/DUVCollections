@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Tilt } from "./Tilt";
 import { AddToCart } from "@/components/AddToCart";
+import { WishButton } from "@/components/WishButton";
 import { ProductImage, photoUrls } from "@/components/ProductImage";
 import { availability, onSale, percentOff, subcategoryLabels, type Product } from "@/lib/catalog";
 import { money } from "@/lib/site";
@@ -19,6 +20,12 @@ export function ProductTile({ p, className = "" }: { p: Product; className?: str
   return (
     <Tilt className={`group rounded-[26px] ${className}`} max={8}>
       <article className="relative flex h-full flex-col overflow-hidden rounded-[26px] bg-white ring-1 ring-ink/8 shadow-[var(--shadow-card)] transition-shadow duration-300 group-hover:shadow-[var(--shadow-lift)]">
+        {/* The heart sits over the photo but outside its link: a button may not live inside an anchor. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 aspect-square">
+          <span className="pointer-events-auto absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3">
+            <WishButton sku={p.sku} title={p.title} floating />
+          </span>
+        </div>
         <Link href={`/product/${p.slug}`} className="relative block aspect-square overflow-hidden bg-white" aria-label={p.title}>
           {photos[0] ? (
             <>

@@ -17,7 +17,7 @@ export function CartView() {
 
   const {
     catalog, lines, ready, setQty, remove, subtotal, shipping,
-    freeShippingGap, count,
+    freeShippingGap, count, add,
   } = useCart();
 
   // ---- live shipping ------------------------------------------------------
@@ -158,8 +158,28 @@ export function CartView() {
     );
   }
 
+  // "Goes well with": same categories as the basket, not already in it, in
+  // stock. Under the free-shipping line, the cheapest items that close the gap
+  // come first — a suggestion that saves the shopper money, not just one that
+  // adds to the bill.
+  const inCart = new Set(lines.map((l) => l.sku));
+  const cats = new Set(lines.map((l) => catalog.find((p) => p.sku === l.sku)?.category).filter(Boolean));
+  const pool = catalog.filter((p) => !inCart.has(p.sku) && p.inStock !== false && p.image);
+  const sameCat = pool.filter((p) => cats.has(p.category));
+  const base = sameCat.length >= 3 ? sameCat : pool;
+  const suggestions = (
+    freeShippingGap > 0
+      ? [...base].sort((a, b) => {
+          const ca = a.price >= freeShippingGap ? 0 : 1;
+          const cb = b.price >= freeShippingGap ? 0 : 1;
+          return ca - cb || Math.abs(a.price - freeShippingGap) - Math.abs(b.price - freeShippingGap);
+        })
+      : base
+  ).slice(0, 4);
+
   return (
     <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+      <div className="space-y-8">
       <ul className="divide-y divide-duv-line overflow-hidden rounded-[28px] bg-white ring-1 ring-ink/8">
         {lines.map((l) => {
           const p = catalog.find((x) => x.sku === l.sku);
@@ -222,6 +242,39 @@ export function CartView() {
           );
         })}
       </ul>
+
+      {suggestions.length > 0 && (
+        <section aria-labelledby="goes-well">
+          <h2 id="goes-well" className="font-display text-[22px] font-extrabold tracking-[-0.03em]">
+            {freeShippingGap > 0 ? `Goes well with — and gets you free shipping` : "Goes well with"}
+          </h2>
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {suggestions.map((p) => (
+              <li key={p.sku} className="flex flex-col rounded-[20px] bg-white p-3 ring-1 ring-ink/8">
+                <Link href={`/product/${p.slug}`} className="block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={p.image!.startsWith("/products/") ? p.image!.replace(/\.webp$/, "-sm.webp") : p.image}
+                    alt=""
+                    className="aspect-square w-full rounded-xl bg-mist object-contain"
+                    loading="lazy"
+                  />
+                  <span className="mt-2 line-clamp-2 text-[12.5px] font-semibold leading-snug">{p.title}</span>
+                </Link>
+                <span className="mt-1 font-display text-[15px] font-extrabold">{money(p.price)}</span>
+                <button
+                  type="button"
+                  onClick={() => add(p.sku, 1)}
+                  className="mt-2 rounded-full bg-ink px-3 py-2 text-[12.5px] font-bold text-white hover:bg-iris"
+                >
+                  Add
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      </div>
 
       <aside className="relative overflow-hidden rounded-[28px] bg-ink p-6 text-white sm:p-7 lg:sticky lg:top-24">
         <div className="aura -right-16 -top-16 h-48 w-48 bg-iris/40" aria-hidden="true" />

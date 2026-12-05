@@ -104,6 +104,7 @@ export function Header({ menu, promo }: { menu: Menu; promo: string }) {
           </p>
           <nav aria-label="Help" className="hidden items-center gap-4 sm:flex">
             <Link href="/orders" className="hover:text-lime">Track order</Link>
+            <Link href="/wishlist" className="hover:text-lime">Wishlist</Link>
             <Link href="/support" className="hover:text-lime">Support</Link>
           </nav>
         </div>
@@ -315,6 +316,9 @@ export function Header({ menu, promo }: { menu: Menu; promo: string }) {
                     {n.label}
                   </Link>
                 ))}
+                <Link href="/wishlist" className="rounded-2xl bg-white/8 px-4 py-3.5 text-[15px] font-bold text-white">
+                  Wishlist
+                </Link>
                 <Link href="/support" className="rounded-2xl bg-white/8 px-4 py-3.5 text-[15px] font-bold text-white">
                   Support
                 </Link>

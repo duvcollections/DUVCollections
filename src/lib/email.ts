@@ -381,6 +381,9 @@ export async function sendShippedEmail(o: ShippedEmail): Promise<SendResult> {
         Or see everything about this order on
         <a href="${link}" style="color:${INK.link}">your order page</a>.</p>
       ${itemTable(o.items, o.total, "In this parcel")}
+      <p style="font-size:13.5px;color:${INK.muted};line-height:1.6;margin-top:20px">
+        Once it arrives, we'd love to hear what you think —
+        <a href="${link.replace("/orders?t=", "/review?t=")}" style="color:${INK.link};font-weight:700">leave a quick review</a>.</p>
       ${helpLine(o.orderRef)}`,
   });
 
@@ -439,6 +442,31 @@ export async function sendContactEmail(c: ContactEmail & { ticket?: string; thre
     subject: `${c.ticket ? `[${c.ticket}] ` : ""}${c.topic}${c.orderRef ? ` — ${c.orderRef}` : ""} — ${c.name}`,
     html,
   });
+}
+
+/* ------------------------------------------------------------ back in stock */
+
+export async function sendBackInStockEmail(o: {
+  to: string;
+  title: string;
+  price: number;
+  url: string;
+  image: string | null;
+}): Promise<SendResult> {
+  const resend = await client();
+  if (!resend) return { ok: false, error: NOT_CONFIGURED };
+  const html = shell({
+    eyebrow: "Back in stock",
+    heading: "It's back — grab it before it goes again",
+    body: `
+      ${o.image ? `<img src="${escapeHtml(o.image)}" width="240" alt="" style="display:block;width:240px;max-width:100%;height:auto;border-radius:16px;margin:18px 0 0;background:${INK.shell}">` : ""}
+      <p style="font-size:17px;font-weight:700;line-height:1.4;color:${INK.plum};margin:18px 0 4px">${escapeHtml(o.title)}</p>
+      <p style="font-size:15px;color:${INK.muted};margin:0">$${o.price.toFixed(2)}</p>
+      <div style="margin:22px 0 8px">${button(o.url, "Shop it now")}</div>
+      <p style="font-size:12.5px;line-height:1.7;color:${INK.faint};margin-top:22px">
+        You asked us to tell you when this came back. This is the only email we'll send about it.</p>`,
+  });
+  return send(resend, { to: o.to, subject: `Back in stock: ${o.title}`, html });
 }
 
 /* ------------------------------------------------------------------ support */

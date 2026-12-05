@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import { ProductImage, hasPhoto, photoUrls } from "@/components/ProductImage";
 import { PhotoViewer } from "@/components/PhotoViewer";
 import { AddToCart } from "@/components/AddToCart";
+import { WishButton } from "@/components/WishButton";
+import { StockAlert } from "@/components/StockAlert";
+import { Stars } from "@/components/Stars";
+import { approvedReviews, publicName } from "@/lib/reviews";
 import { ProductGrid } from "@/components/ProductCard";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TrackView } from "@/components/TrackView";
@@ -79,6 +83,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
   // Product structured data — this is what puts your price and availability
   // into Google's results instead of a bare blue link.
+  const rv = await approvedReviews(p.sku);
+
   const ld = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -92,6 +98,23 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
     mpn: p.mpn,
     ...(p.upc ? { gtin12: p.upc } : {}),
     category: cat.name,
+    ...(rv.count > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: rv.average.toFixed(1),
+            reviewCount: rv.count,
+          },
+          review: rv.reviews.slice(0, 5).map((r) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: publicName(r.name) },
+            datePublished: r.createdAt.slice(0, 10),
+            reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5 },
+            ...(r.title ? { name: r.title } : {}),
+            reviewBody: r.body,
+          })),
+        }
+      : {}),
     offers: {
       "@type": "Offer",
       url: `${site.url}/product/${p.slug}`,
@@ -182,6 +205,12 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           <h1 className="mt-4 text-balance font-display text-[clamp(1.9rem,4vw,3rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-ink">
             {p.title}
           </h1>
+          {rv.count > 0 && (
+            <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-[14px] font-semibold text-ink hover:text-iris">
+              <Stars value={rv.average} />
+              {rv.average.toFixed(1)} · {rv.count} review{rv.count === 1 ? "" : "s"}
+            </a>
+          )}
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <span className={`font-display text-[44px] font-extrabold leading-none tracking-[-0.04em] tabular-nums ${onSale(p) ? "text-flame-ink" : "text-ink"}`}>
@@ -233,12 +262,20 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             </p>
           )}
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <AddToCart sku={p.sku} className="btn btn-flame min-w-[220px] !py-4 !text-[16px]" />
-            <Link href="/cart" className="btn border border-ink/15 bg-white text-ink hover:border-iris hover:text-iris">
-              View cart
-            </Link>
-          </div>
+          {avail === "out-of-stock" ? (
+            <div className="mt-8 space-y-3">
+              <StockAlert sku={p.sku} />
+              <WishButton sku={p.sku} title={p.title} />
+            </div>
+          ) : (
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <AddToCart sku={p.sku} className="btn btn-flame min-w-[220px] !py-4 !text-[16px]" />
+              <WishButton sku={p.sku} title={p.title} />
+              <Link href="/cart" className="btn border border-ink/15 bg-white text-ink hover:border-iris hover:text-iris">
+                View cart
+              </Link>
+            </div>
+          )}
 
           {/* Everything a buyer needs to know before committing, stated up front */}
           <ul className="mt-8 grid gap-3 sm:grid-cols-3">
@@ -291,6 +328,39 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           </details>
         </div>
       </div>
+
+      <section id="reviews" className="mt-20 scroll-mt-28">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="font-display text-[clamp(1.6rem,3.5vw,2.4rem)] font-extrabold leading-none tracking-[-0.035em] text-ink">
+            Reviews
+          </h2>
+          {rv.count > 0 && (
+            <p className="flex items-center gap-2 text-[15px] font-semibold">
+              <Stars value={rv.average} size={20} /> {rv.average.toFixed(1)} out of 5 · {rv.count} verified buyer{rv.count === 1 ? "" : "s"}
+            </p>
+          )}
+        </div>
+        {rv.count === 0 ? (
+          <p className="mt-5 rounded-[24px] bg-white p-6 text-[14.5px] text-duv-muted ring-1 ring-ink/8">
+            No reviews yet. Bought this? You&rsquo;ll find a review link on your{" "}
+            <Link href="/orders" className="font-semibold text-iris underline underline-offset-4">order page</Link>.
+          </p>
+        ) : (
+          <ul className="mt-6 grid gap-4 md:grid-cols-2">
+            {rv.reviews.slice(0, 10).map((r) => (
+              <li key={r.id} className="rounded-[24px] bg-white p-6 ring-1 ring-ink/8">
+                <Stars value={r.rating} />
+                {r.title && <p className="mt-3 font-display text-[17px] font-extrabold tracking-tight">{r.title}</p>}
+                <p className="mt-2 whitespace-pre-line text-[14.5px] leading-relaxed text-ink/85">{r.body}</p>
+                <p className="mt-4 text-[12.5px] text-duv-faint-ink">
+                  {publicName(r.name)} · Verified buyer ·{" "}
+                  {new Date(r.createdAt.replace(" ", "T") + "Z").toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "America/Chicago" })}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section className="mt-24">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">

@@ -2,7 +2,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { CartProvider } from "@/lib/cart";
-import { getProducts, visibleCategories, subcategoryLabels, onSale } from "@/lib/catalog";
+import { getProducts, visibleCategories, subcategoryLabels, onSale, availability } from "@/lib/catalog";
 import { publishedPosts } from "@/lib/blog";
 import { publishedHome } from "@/lib/site-content";
 import type { Menu } from "@/components/Header";
@@ -82,6 +82,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     // the 4 oz default and a six-pound roll quotes as a pendant.
     shipWeightOz: p.shipWeightOz ?? 4,
     image: photoUrls(p.sku, p.images)[0],
+    inStock: availability(p) !== "out-of-stock",
   }));
 
   return (

@@ -76,7 +76,12 @@ export default async function Orders({
           <p className="mt-6">
             <a href={`/receipt?t=${encodeURIComponent(t)}`} className="btn btn-ink">
               View or download receipt
-            </a>
+            </a>{" "}
+            {initial.status === "shipped" && (
+              <a href={`/review?t=${encodeURIComponent(t)}`} className="btn btn-lime">
+                Review your items
+              </a>
+            )}
           </p>
         )}
 

@@ -19,6 +19,8 @@ export type CartProduct = {
   shipWeightOz: number;
   /** First product photo, if there is one. Just one: this ships to the browser. */
   image?: string;
+  /** False when sold out; used to keep sold-out items out of suggestions. */
+  inStock?: boolean;
 };
 
 type CartState = {

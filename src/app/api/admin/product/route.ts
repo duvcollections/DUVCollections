@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, AccessError } from "@/lib/access";
 import { requestRedeploy } from "@/lib/redeploy";
+import { notifyBackInStock } from "@/lib/stock-alerts";
+import { photoUrls } from "@/components/ProductImage";
 import { upsertProduct, setArchived, seedCatalogue, slugify, NoDatabase } from "@/lib/products-repo";
 import { checkImageUrl, MAX_IMAGES } from "@/lib/product-images";
 import { allProducts, type Product, type CategoryId } from "@/lib/catalog";
@@ -184,6 +186,16 @@ export async function POST(req: NextRequest) {
 
       await upsertProduct(product, actor);
       console.log(`[admin] ${actor} ${isNew ? "created" : "updated"} ${sku}`);
+      // Anyone waiting on this product hears about it the moment it's back.
+      if (product.stock === null || product.stock > 0) {
+        await notifyBackInStock({
+          sku,
+          slug: product.slug,
+          title: product.title,
+          price: product.price,
+          image: photoUrls(sku, productImages)[0],
+        });
+      }
     const rebuild = await requestRedeploy();
     return NextResponse.json({ ok: true, sku, slug, rebuild });
     }
