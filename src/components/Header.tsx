@@ -36,7 +36,7 @@ export function Header({ nav }: { nav: NavLink[] }) {
       <div className="bg-iris text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-2 text-center text-[12.5px] font-semibold sm:justify-between">
           <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-            <span>Free US shipping on orders {money(site.policy.freeShippingThreshold)}+</span>
+            <span>Free US shipping on orders ${site.policy.freeShippingThreshold}+</span>
             <span aria-hidden="true" className="hidden text-lime md:inline">✦</span>
             <span className="hidden md:inline">Ships from Texas</span>
             <span aria-hidden="true" className="hidden text-lime md:inline">✦</span>
