@@ -9,7 +9,17 @@ import { orderTrackingLink } from "@/lib/order-token";
  * weren't given directly.
  */
 
-const INK = { plum: "#2E1065", muted: "#6F5A96", faint: "#9B8AB8", pink: "#FF2E93", line: "#EFE6EF", shell: "#FFFCF8" };
+// The DUV palette, as plain hex — email clients ignore CSS variables.
+const INK = {
+  plum: "#0f0d1f", // ink
+  muted: "#5b5775",
+  faint: "#8d88a6",
+  pink: "#e0244c", // flame-deep: passes contrast on white for small caps text
+  line: "#e6e2ef",
+  shell: "#f7f5f1", // paper
+  link: "#6246ff", // iris
+  lime: "#d4ff4a",
+};
 
 async function client(): Promise<Resend | null> {
   try {
@@ -58,13 +68,13 @@ function shell(opts: {
             <p style="font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;
               color:${INK.faint};margin:0 0 12px">Keep shopping</p>
             <p style="margin:0;font-size:14px;line-height:2">
-              <a href="${site.url}/shop/printing-supplies" style="color:#7B3FF2;text-decoration:none">Printing supplies</a>
+              <a href="${site.url}/shop/printing-supplies" style="color:${INK.link};text-decoration:none">Printing supplies</a>
               <span style="color:${INK.line}"> &nbsp;·&nbsp; </span>
-              <a href="${site.url}/shop/jewelry" style="color:#7B3FF2;text-decoration:none">Jewelry</a>
+              <a href="${site.url}/shop/jewelry" style="color:${INK.link};text-decoration:none">Jewelry</a>
               <span style="color:${INK.line}"> &nbsp;·&nbsp; </span>
-              <a href="${site.url}/shop/eyewear" style="color:#7B3FF2;text-decoration:none">Eyewear</a>
+              <a href="${site.url}/shop/eyewear" style="color:${INK.link};text-decoration:none">Eyewear</a>
               <span style="color:${INK.line}"> &nbsp;·&nbsp; </span>
-              <a href="${site.url}/custom-printing" style="color:#7B3FF2;text-decoration:none">Custom printing</a>
+              <a href="${site.url}/custom-printing" style="color:${INK.link};text-decoration:none">Custom printing</a>
             </p>
           </td></tr>
         </table>
@@ -87,19 +97,18 @@ ${preheader}
 
     <table role="presentation" width="600" style="width:100%;max-width:600px;border-collapse:collapse">
 
-      <!-- masthead -->
-      <tr><td style="padding:0 0 20px">
-        <a href="${site.url}" style="text-decoration:none">
-          <img src="${site.url}/brand/logo/duv-logo.png" width="168" alt="${escapeHtml(site.name)}"
-            style="display:block;width:168px;max-width:168px;height:auto;border:0">
-        </a>
-      </td></tr>
-
       <!-- card -->
       <tr><td style="background:#ffffff;border:1px solid ${INK.line};border-radius:20px">
         <table role="presentation" width="100%" style="border-collapse:collapse">
 
-          <tr><td style="height:4px;background:${INK.pink};border-radius:20px 20px 0 0;
+          <!-- masthead: the reversed logo on the brand ink -->
+          <tr><td style="background:${INK.plum};border-radius:19px 19px 0 0;padding:22px 32px">
+            <a href="${site.url}" style="text-decoration:none">
+              <img src="${site.url}/brand/logo/duv-logo-reversed.png" width="150" alt="${escapeHtml(site.name)}"
+                style="display:block;width:150px;max-width:150px;height:auto;border:0">
+            </a>
+          </td></tr>
+          <tr><td style="height:4px;background:#ff4f6e;background-image:linear-gradient(90deg,#ff4f6e,#6246ff);
             font-size:0;line-height:0">&nbsp;</td></tr>
 
           <tr><td style="padding:32px 32px 0">
@@ -147,8 +156,23 @@ ${preheader}
 }
 
 const button = (href: string, label: string) =>
-  `<a href="${href}" style="display:inline-block;background:${INK.pink};color:#fff;
-    text-decoration:none;font-weight:700;padding:14px 28px;border-radius:999px">${escapeHtml(label)}</a>`;
+  `<a href="${href}" style="display:inline-block;background:${INK.lime};color:${INK.plum};
+    text-decoration:none;font-weight:800;padding:14px 28px;border-radius:999px">${escapeHtml(label)}</a>`;
+
+/** The quieter companion to `button`, for a second action. */
+const ghostButton = (href: string, label: string) =>
+  `<a href="${href}" style="display:inline-block;background:#ffffff;color:${INK.plum};
+    border:2px solid ${INK.plum};text-decoration:none;font-weight:700;padding:12px 24px;
+    border-radius:999px">${escapeHtml(label)}</a>`;
+
+/**
+ * Link to the printable, branded receipt. Same signed token as the tracking
+ * link, so it opens without an account and expires the same way.
+ */
+async function receiptLink(sessionId: string, nowMs: number): Promise<string> {
+  const tracking = await orderTrackingLink(site.url, sessionId, nowMs);
+  return tracking.includes("?t=") ? tracking.replace("/orders?t=", "/receipt?t=") : `${site.url}/orders`;
+}
 
 /**
  * The order summary block.
@@ -206,7 +230,7 @@ const itemTable = (
 const helpLine = (ref: string) => `
   <p style="font-size:13px;color:${INK.muted};line-height:1.7">
     Something not right? Reply to this email or write to
-    <a href="mailto:${site.contact.support}" style="color:#7B3FF2">${site.contact.support}</a>,
+    <a href="mailto:${site.contact.support}" style="color:${INK.link}">${site.contact.support}</a>,
     quoting ${escapeHtml(ref)}.
     You have ${site.policy.returnWindowDays} days from delivery to start a return.</p>`;
 
@@ -227,8 +251,8 @@ export type ConfirmationEmail = {
 };
 
 /**
- * Sent the moment payment clears. Stripe already emails a receipt; this is the
- * one that carries the tracking link, so the customer never has to type an order
+ * Sent the moment payment clears. This IS the receipt — Stripe's own receipt
+ * emails are switched off — and it carries the tracking link, so the customer never has to type an order
  * reference into a form to find out where their parcel is.
  */
 export async function sendConfirmationEmail(o: ConfirmationEmail): Promise<SendResult> {
@@ -236,6 +260,7 @@ export async function sendConfirmationEmail(o: ConfirmationEmail): Promise<SendR
   if (!resend) return { ok: false, error: NOT_CONFIGURED };
 
   const link = await orderTrackingLink(site.url, o.sessionId, o.nowMs);
+  const receipt = await receiptLink(o.sessionId, o.nowMs);
 
   const contactHref = `${site.url}/contact?ref=${encodeURIComponent(o.orderRef)}&topic=${encodeURIComponent("Order or delivery question")}`;
 
@@ -284,7 +309,8 @@ export async function sendConfirmationEmail(o: ConfirmationEmail): Promise<SendR
       <p style="font-size:14px;line-height:1.65;color:${INK.muted};margin:20px 0 0">
         You'll get a tracking number by email the moment the label is bought.</p>
 
-      <div style="margin:24px 0 8px">${button(link, "Track this order")}</div>
+      <div style="margin:24px 0 8px">${button(link, "Track this order")}
+        <span style="display:inline-block;width:8px"></span>${ghostButton(receipt, "Download receipt")}</div>
       <p style="font-size:12.5px;color:${INK.faint};line-height:1.6;margin:0 0 4px">
         No reference to type, no account to create. The link stays live for months.</p>
 
@@ -353,7 +379,7 @@ export async function sendShippedEmail(o: ShippedEmail): Promise<SendResult> {
         Delivery normally takes ${site.policy.deliveryEstimate}.</p>
       <p style="font-size:13px;color:${INK.muted};line-height:1.6">
         Or see everything about this order on
-        <a href="${link}" style="color:#7B3FF2">your order page</a>.</p>
+        <a href="${link}" style="color:${INK.link}">your order page</a>.</p>
       ${itemTable(o.items, o.total, "In this parcel")}
       ${helpLine(o.orderRef)}`,
   });
@@ -476,6 +502,8 @@ export type RefundEmail = {
   amount: number;
   full: boolean;
   note: string | null;
+  /** When given, the email links the updated receipt. */
+  sessionId?: string;
 };
 
 /**
@@ -487,6 +515,7 @@ export async function sendRefundEmail(o: RefundEmail): Promise<SendResult> {
   const resend = await client();
   if (!resend) return { ok: false, error: NOT_CONFIGURED };
 
+  const receipt = o.sessionId ? await receiptLink(o.sessionId, Date.now()) : null;
   const html = shell({
     eyebrow: site.name,
     heading: o.full ? "Your refund is on its way" : "A partial refund is on its way",
@@ -497,12 +526,14 @@ export async function sendRefundEmail(o: RefundEmail): Promise<SendResult> {
         <strong style="color:${INK.plum}">${escapeHtml(o.orderRef)}</strong>.</p>
       ${o.note ? `<p style="font-size:15px;line-height:1.7;color:${INK.plum};border-left:3px solid ${INK.line};padding-left:16px">${escapeHtml(o.note)}</p>` : ""}
       <p style="font-size:13px;color:${INK.muted};line-height:1.7">
-        It goes back to the card you paid with. Banks usually show it within
-        5–10 business days — that wait is theirs, not ours, and there's nothing
+        It goes back the way you paid — card, wallet or pay-later plan. Banks
+        usually show it within 5–10 business days (pay-later providers adjust
+        your plan sooner) — that wait is theirs, not ours, and there's nothing
         further you need to do.</p>
+      ${receipt ? `<div style="margin:20px 0 8px">${ghostButton(receipt, "View updated receipt")}</div>` : ""}
       <p style="font-size:13px;color:${INK.muted};line-height:1.7">
         Questions? Reply to this email or write to
-        <a href="mailto:${site.contact.support}" style="color:#7B3FF2">${site.contact.support}</a>,
+        <a href="mailto:${site.contact.support}" style="color:${INK.link}">${site.contact.support}</a>,
         quoting ${escapeHtml(o.orderRef)}.</p>`,
   });
 
@@ -521,7 +552,7 @@ async function send(
 ): Promise<SendResult> {
   try {
     const { error } = await resend.emails.send({
-      from: `${site.name} <${site.contact.sales}>`,
+      from: `${site.name} <${site.contact.orders}>`,
       replyTo: msg.replyTo ?? site.contact.support,
       to: msg.to,
       subject: msg.subject,
@@ -670,7 +701,7 @@ export async function sendNewOrderEmail(o: NewOrderEmail): Promise<SendResult> {
       <p style="font-size:14px;color:${INK.muted};margin:14px 0 0;line-height:1.6">
         ${escapeHtml(o.customerName ?? "Name not given")}${
           o.customerEmail
-            ? ` · <a href="mailto:${escapeHtml(o.customerEmail)}" style="color:#7B3FF2">${escapeHtml(o.customerEmail)}</a>`
+            ? ` · <a href="mailto:${escapeHtml(o.customerEmail)}" style="color:${INK.link}">${escapeHtml(o.customerEmail)}</a>`
             : ""
         }</p>
 

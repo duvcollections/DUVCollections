@@ -6,6 +6,7 @@ import { money, site } from "@/lib/site";
 import { ShipForm } from "./ShipForm";
 import { RefundForm } from "./RefundForm";
 import { isAdmin } from "@/lib/access";
+import { signOrderToken, nowMs } from "@/lib/order-token";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const o = await getOrder(id);
   if (!o) notFound();
+  const receiptHref = `/receipt?t=${encodeURIComponent(await signOrderToken(o.id, nowMs()))}`;
 
   const url = o.carrier && o.tracking ? trackingUrl(o.carrier, o.tracking) : null;
   const a = o.address;
@@ -31,6 +33,12 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           className="rounded-full border border-duv-line px-4 py-2 text-[13px] font-bold text-duv-muted hover:border-duv-violet hover:text-duv-violet"
         >
           Packing slip
+        </Link>
+        <Link
+          href={receiptHref}
+          className="rounded-full border border-duv-line px-4 py-2 text-[13px] font-bold text-duv-muted hover:border-duv-violet hover:text-duv-violet"
+        >
+          Customer receipt
         </Link>
       </div>
 

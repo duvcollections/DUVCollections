@@ -72,6 +72,14 @@ export default async function Orders({
 
         <OrderLookup initial={initial} />
 
+        {initial && t && (
+          <p className="mt-6">
+            <a href={`/receipt?t=${encodeURIComponent(t)}`} className="btn btn-ink">
+              View or download receipt
+            </a>
+          </p>
+        )}
+
         <p className="mt-10 max-w-lg text-[13px] leading-relaxed text-duv-faint-ink">
           We ask for both the reference and your email so nobody else can look up your address by
           guessing an order number. If you&rsquo;ve lost your confirmation email, write to{" "}

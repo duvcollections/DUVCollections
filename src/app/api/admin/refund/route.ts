@@ -137,6 +137,7 @@ export async function POST(req: NextRequest) {
       amount: cents / 100,
       full,
       note: body.note?.trim() || null,
+      sessionId: order.id,
     });
     emailed = sent.ok;
     if (!sent.ok) emailError = sent.error;

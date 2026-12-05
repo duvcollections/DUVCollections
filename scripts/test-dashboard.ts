@@ -35,6 +35,8 @@ const order = (over: Partial<Order> & { created: number }): Order => ({
   id: `cs_${over.created}`,
   ref: "REF",
   status: "paid",
+  discount: 0,
+  paymentMethod: null,
   email: "a@b.com",
   name: "A B",
   phone: null,

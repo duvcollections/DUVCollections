@@ -53,129 +53,24 @@ export async function POST(req: NextRequest) {
   switch (event.type) {
     case "checkout.session.completed": {
       const s = event.data.object;
-      // Only act on sessions that are actually paid. `completed` can fire for
-      // async payment methods that have not settled yet.
+      // Only act on sessions that are actually paid. Delayed methods (bank
+      // debits) complete unpaid and arrive later as async_payment_succeeded.
       if (s.payment_status !== "paid") {
-        console.log(`[order] ${s.id} completed but unpaid (${s.payment_status}) — ignoring`);
+        console.log(`[order] ${s.id} completed but unpaid (${s.payment_status}) — waiting for settlement`);
         break;
       }
-      console.log(
-        `[order] PAID ${s.id} · ${s.customer_details?.email ?? "no email"} · ` +
-          `${((s.amount_total ?? 0) / 100).toFixed(2)} ${s.currency?.toUpperCase()} · ` +
-          `items ${s.metadata?.skus ?? "?"}`,
-      );
-
-      // Take the sold items off the shelf before anything else. This is the
-      // only place stock moves automatically, and it is idempotent by way of
-      // the stock_applied table — Stripe redelivers events, and a shop that
-      // decrements on every delivery oversells.
-      //
-      // Wrapped like everything else here: a stock failure must not produce a
-      // non-2xx, because Stripe would then retry the whole event for days.
-      try {
-        const lines = parseSkus(s.metadata?.skus);
-        if (lines.length > 0) {
-          const moves = await applyStockForOrder(s.id, lines, "stripe-webhook");
-          if (moves === null) {
-            console.log(`[stock] ${s.id} already counted — retry ignored`);
-          } else if (moves.length > 0) {
-            console.log(`[stock] ${s.id}: ${moves.map((m) => `${m.sku} ${m.before}→${m.after}`).join(", ")}`);
-            const low = await lowStockCrossings(moves);
-            if (low.length > 0) {
-              const sent = await sendLowStockEmail({
-                to: site.contact.admin,
-                items: low,
-                orderRef: s.id.slice(-12).toUpperCase(),
-              });
-              if (!sent.ok) console.error(`[stock] low-stock email failed: ${sent.error}`);
-            }
-          }
-        }
-      } catch (err) {
-        console.error("[stock] could not apply stock:", err);
-      }
-
-      // Our own confirmation, carrying the one-click tracking link. Stripe's
-      // receipt proves payment; this one tells them where the parcel is.
-      //
-      // Wrapped so a mail failure can never reach the return below. Stripe
-      // retries any non-2xx for days, and a retried "payment succeeded" is how
-      // a shop ends up shipping the same order twice.
-      // One retrieve, two emails. Fetching the line items twice would double the
-      // Stripe calls on the hottest path in the app for no benefit.
-      let lineItems: { title: string; qty: number; amount?: number }[] = [];
-      try {
-        const full = await stripe.checkout.sessions.retrieve(s.id, { expand: ["line_items"] });
-        lineItems =
-          full.line_items?.data.map((li) => ({
-            title: li.description ?? "Item",
-            qty: li.quantity ?? 1,
-            amount: (li.amount_total ?? 0) / 100,
-          })) ?? [];
-      } catch (err) {
-        console.error("[order] could not load line items:", err);
-      }
-
-      const addr = s.collected_information?.shipping_details?.address
-        ?? s.customer_details?.address
-        ?? null;
-      const shipName = s.collected_information?.shipping_details?.name
-        ?? s.customer_details?.name
-        ?? null;
-
-      const addressLines = addr
-        ? [
-            shipName,
-            addr.line1,
-            addr.line2,
-            [addr.city, addr.state, addr.postal_code].filter(Boolean).join(", "),
-            addr.country,
-          ].filter((l): l is string => Boolean(l))
-        : [];
-
-      // Tell the shop a sale happened. Sent before the customer email because
-      // if only one of the two can get through, this is the one that causes a
-      // parcel to be packed.
-      try {
-        const sent = await sendNewOrderEmail({
-          to: site.contact.sales,
-          orderRef: s.id.slice(-12).toUpperCase(),
-          sessionId: s.id,
-          customerName: shipName,
-          customerEmail: s.customer_details?.email ?? null,
-          items: lineItems,
-          total: (s.amount_total ?? 0) / 100,
-          addressLines,
-        });
-        if (!sent.ok) console.error(`[order] sales notification failed: ${sent.error}`);
-      } catch (err) {
-        console.error("[order] sales notification threw:", err);
-      }
-
-      if (s.customer_details?.email) {
-        try {
-          const result = await sendConfirmationEmail({
-            to: s.customer_details.email,
-            name: s.customer_details.name ?? null,
-            orderRef: s.id.slice(-12).toUpperCase(),
-            sessionId: s.id,
-            items: lineItems,
-            total: (s.amount_total ?? 0) / 100,
-            nowMs: Date.now(),
-            breakdown: {
-              subtotal: (s.amount_subtotal ?? 0) / 100,
-              shipping: (s.total_details?.amount_shipping ?? 0) / 100,
-              tax: (s.total_details?.amount_tax ?? 0) / 100,
-            },
-            addressLines,
-          });
-          if (!result.ok) console.error(`[order] confirmation email failed: ${result.error}`);
-        } catch (err) {
-          console.error("[order] confirmation email threw:", err);
-        }
-      }
+      await fulfil(stripe, s.id);
       break;
     }
+
+    case "checkout.session.async_payment_succeeded":
+      console.log(`[order] async payment succeeded ${event.data.object.id}`);
+      await fulfil(stripe, event.data.object.id);
+      break;
+
+    case "checkout.session.async_payment_failed":
+      console.log(`[order] async payment FAILED ${event.data.object.id} — no stock taken, nothing to ship`);
+      break;
 
     case "checkout.session.expired": {
       const s = event.data.object;
@@ -236,14 +131,6 @@ export async function POST(req: NextRequest) {
       break;
     }
 
-    case "checkout.session.async_payment_succeeded":
-      console.log(`[order] async payment succeeded ${event.data.object.id}`);
-      break;
-
-    case "checkout.session.async_payment_failed":
-      console.log(`[order] async payment FAILED ${event.data.object.id}`);
-      break;
-
     case "charge.refunded": {
       // Catches refunds issued straight from the Stripe dashboard, which never
       // touch our admin route. Without this the order keeps showing as needing
@@ -297,6 +184,138 @@ export async function POST(req: NextRequest) {
 
   // Always 200 on a verified event. A non-2xx makes Stripe retry for days.
   return NextResponse.json({ received: true });
+}
+
+type StripeClient = ReturnType<typeof stripeClient>;
+
+/**
+ * Everything that happens once money has actually cleared: stock comes off,
+ * the shop is told, the customer gets their receipt.
+ *
+ * Runs for instant payments (checkout.session.completed) and for delayed ones
+ * (async_payment_succeeded). Stripe redelivers events, so the customer-facing
+ * part is guarded by a `fulfilled` stamp on the session; stock has its own
+ * guard in the stock_applied table.
+ *
+ * Never throws: a non-2xx makes Stripe retry the event for days.
+ */
+async function fulfil(stripe: StripeClient, sessionId: string): Promise<void> {
+  let s;
+  try {
+    s = await stripe.checkout.sessions.retrieve(sessionId, {
+      expand: ["line_items", "shipping_cost.shipping_rate"],
+    });
+  } catch (err) {
+    console.error(`[order] could not load ${sessionId}:`, err);
+    return;
+  }
+  if (s.payment_status !== "paid") return;
+
+  const orderRef = s.id.slice(-12).toUpperCase();
+  console.log(
+    `[order] PAID ${s.id} · ${s.customer_details?.email ?? "no email"} · ` +
+      `${((s.amount_total ?? 0) / 100).toFixed(2)} ${s.currency?.toUpperCase()} · ` +
+      `items ${s.metadata?.skus ?? "?"}`,
+  );
+
+  // Stock first: it is the step that prevents overselling.
+  try {
+    const lines = parseSkus(s.metadata?.skus);
+    if (lines.length > 0) {
+      const moves = await applyStockForOrder(s.id, lines, "stripe-webhook");
+      if (moves === null) {
+        console.log(`[stock] ${s.id} already counted — retry ignored`);
+      } else if (moves.length > 0) {
+        console.log(`[stock] ${s.id}: ${moves.map((m) => `${m.sku} ${m.before}→${m.after}`).join(", ")}`);
+        const low = await lowStockCrossings(moves);
+        if (low.length > 0) {
+          const sent = await sendLowStockEmail({ to: site.contact.admin, items: low, orderRef });
+          if (!sent.ok) console.error(`[stock] low-stock email failed: ${sent.error}`);
+        }
+      }
+    }
+  } catch (err) {
+    console.error("[stock] could not apply stock:", err);
+  }
+
+  if (s.metadata?.fulfilled === "1") {
+    console.log(`[order] ${orderRef} already confirmed — redelivery ignored`);
+    return;
+  }
+
+  // Record what the shopper actually chose at checkout, not the first option
+  // we offered. Profit per order compares this with the label cost.
+  const rate = typeof s.shipping_cost?.shipping_rate === "object" ? s.shipping_cost.shipping_rate : null;
+  try {
+    await stripe.checkout.sessions.update(s.id, {
+      metadata: {
+        fulfilled: "1",
+        ship_charged: String(s.shipping_cost?.amount_subtotal ?? s.metadata?.ship_charged ?? ""),
+        ship_service: rate?.metadata?.service ?? rate?.display_name ?? "",
+      },
+    });
+  } catch (err) {
+    console.error(`[order] could not stamp ${orderRef}:`, err);
+  }
+
+  const lineItems =
+    s.line_items?.data.map((li) => ({
+      title: li.description ?? "Item",
+      qty: li.quantity ?? 1,
+      amount: (li.amount_total ?? 0) / 100,
+    })) ?? [];
+
+  const addr = s.collected_information?.shipping_details?.address ?? s.customer_details?.address ?? null;
+  const shipName = s.collected_information?.shipping_details?.name ?? s.customer_details?.name ?? null;
+  const addressLines = addr
+    ? [
+        shipName,
+        addr.line1,
+        addr.line2,
+        [addr.city, addr.state, addr.postal_code].filter(Boolean).join(", "),
+        addr.country,
+      ].filter((l): l is string => Boolean(l))
+    : [];
+
+  // The shop first: if only one email can get through, this one gets a parcel packed.
+  try {
+    const sent = await sendNewOrderEmail({
+      to: site.contact.sales,
+      orderRef,
+      sessionId: s.id,
+      customerName: shipName,
+      customerEmail: s.customer_details?.email ?? null,
+      items: lineItems,
+      total: (s.amount_total ?? 0) / 100,
+      addressLines,
+    });
+    if (!sent.ok) console.error(`[order] sales notification failed: ${sent.error}`);
+  } catch (err) {
+    console.error("[order] sales notification threw:", err);
+  }
+
+  if (s.customer_details?.email) {
+    try {
+      const result = await sendConfirmationEmail({
+        to: s.customer_details.email,
+        name: s.customer_details.name ?? null,
+        orderRef,
+        sessionId: s.id,
+        items: lineItems,
+        total: (s.amount_total ?? 0) / 100,
+        nowMs: Date.now(),
+        breakdown: {
+          subtotal: (s.amount_subtotal ?? 0) / 100,
+          shipping: (s.total_details?.amount_shipping ?? 0) / 100,
+          tax: (s.total_details?.amount_tax ?? 0) / 100,
+        },
+        addressLines,
+      });
+      if (!result.ok) console.error(`[order] confirmation email failed: ${result.error}`);
+    } catch (err) {
+      console.error("[order] confirmation email threw:", err);
+    }
+  }
 }
 
 /** `SKUx2,OTHERx1` → lines. Mirrors the format written at checkout. */

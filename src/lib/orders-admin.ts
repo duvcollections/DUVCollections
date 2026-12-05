@@ -25,6 +25,8 @@ export type Order = {
   subtotal: number;
   shipping: number;
   tax: number;
+  /** Discount codes, in dollars. Already taken off the line amounts. */
+  discount: number;
   total: number;
   items: { title: string; qty: number; amount: number }[];
   carrier: string | null;
@@ -39,7 +41,33 @@ export type Order = {
   skus: { sku: string; qty: number }[];
   /** Dollars refunded so far. Zero for untouched orders. */
   refundedAmount: number;
+  /** "Visa •••• 4242", "Apple Pay", "Klarna"… Null when Stripe didn't say. */
+  paymentMethod: string | null;
 };
+
+const PM_NAMES: Record<string, string> = {
+  klarna: "Klarna",
+  afterpay_clearpay: "Afterpay",
+  affirm: "Affirm",
+  cashapp: "Cash App Pay",
+  link: "Link",
+  us_bank_account: "Bank account",
+  amazon_pay: "Amazon Pay",
+};
+
+function describePayment(charge: Stripe.Charge | null): string | null {
+  const d = charge?.payment_method_details;
+  if (!d) return null;
+  if (d.type === "card" && d.card) {
+    const brand = d.card.brand ? d.card.brand[0].toUpperCase() + d.card.brand.slice(1) : "Card";
+    const wallet = d.card.wallet?.type;
+    const walletName =
+      wallet === "apple_pay" ? "Apple Pay" : wallet === "google_pay" ? "Google Pay" : wallet === "link" ? "Link" : null;
+    const card = `${brand === "Amex" ? "American Express" : brand} •••• ${d.card.last4 ?? ""}`.trim();
+    return walletName ? `${walletName} (${card})` : card;
+  }
+  return PM_NAMES[d.type] ?? d.type.replace(/_/g, " ");
+}
 
 const cents = (n: number | null | undefined) => (n ?? 0) / 100;
 
@@ -96,6 +124,7 @@ function toOrder(s: Stripe.Checkout.Session): Order {
     subtotal: cents(s.amount_subtotal),
     shipping: cents(s.total_details?.amount_shipping),
     tax: cents(s.total_details?.amount_tax),
+    discount: cents(s.total_details?.amount_discount),
     total: cents(s.amount_total),
     items:
       s.line_items?.data.map((li) => ({
@@ -115,6 +144,7 @@ function toOrder(s: Stripe.Checkout.Session): Order {
       typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id ?? null,
     skus: parseSkus(m.skus),
     refundedAmount: refundedAmount / 100,
+    paymentMethod: describePayment(charge),
   };
 }
 
