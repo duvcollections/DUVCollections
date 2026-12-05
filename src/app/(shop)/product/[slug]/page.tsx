@@ -84,6 +84,10 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   // Product structured data — this is what puts your price and availability
   // into Google's results instead of a bare blue link.
   const rv = await approvedReviews(p.sku);
+  // Google doesn't allow review markup built from another site's reviews, so
+  // structured data only carries reviews written here; eBay feedback still shows on the page.
+  const own = rv.reviews.filter((r) => r.source === "site");
+  const ownAvg = own.length ? own.reduce((s, r) => s + r.rating, 0) / own.length : 0;
 
   const ld = {
     "@context": "https://schema.org",
@@ -98,14 +102,14 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
     mpn: p.mpn,
     ...(p.upc ? { gtin12: p.upc } : {}),
     category: cat.name,
-    ...(rv.count > 0
+    ...(own.length > 0
       ? {
           aggregateRating: {
             "@type": "AggregateRating",
-            ratingValue: rv.average.toFixed(1),
-            reviewCount: rv.count,
+            ratingValue: ownAvg.toFixed(1),
+            reviewCount: own.length,
           },
-          review: rv.reviews.slice(0, 5).map((r) => ({
+          review: own.slice(0, 5).map((r) => ({
             "@type": "Review",
             author: { "@type": "Person", name: publicName(r.name) },
             datePublished: r.createdAt.slice(0, 10),
@@ -336,7 +340,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           </h2>
           {rv.count > 0 && (
             <p className="flex items-center gap-2 text-[15px] font-semibold">
-              <Stars value={rv.average} size={20} /> {rv.average.toFixed(1)} out of 5 · {rv.count} verified buyer{rv.count === 1 ? "" : "s"}
+              <Stars value={rv.average} size={20} /> {rv.average.toFixed(1)} out of 5 · {rv.count} review{rv.count === 1 ? "" : "s"} from verified buyers
             </p>
           )}
         </div>
@@ -353,7 +357,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                 {r.title && <p className="mt-3 font-display text-[17px] font-extrabold tracking-tight">{r.title}</p>}
                 <p className="mt-2 whitespace-pre-line text-[14.5px] leading-relaxed text-ink/85">{r.body}</p>
                 <p className="mt-4 text-[12.5px] text-duv-faint-ink">
-                  {publicName(r.name)} · Verified buyer ·{" "}
+                  {publicName(r.name)} · {r.source === "ebay" ? "Verified eBay buyer" : "Verified buyer"} ·{" "}
                   {new Date(r.createdAt.replace(" ", "T") + "Z").toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "America/Chicago" })}
                 </p>
               </li>

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { secret } from "@/lib/stripe";
 import { sendDueCartFollowups } from "@/lib/cart-followups";
-import { ebayStatus, pullEbayOrders, pushAll } from "@/lib/ebay-sync";
+import { ebayStatus, importEbayFeedback, pullEbayOrders, pushAll } from "@/lib/ebay-sync";
 import { pullZohoInbox } from "@/lib/zoho-inbox";
 import { reconcilePayments, checkUnshipped, checkEmailDns, maybeDailySummary, setState } from "@/lib/monitor";
 
@@ -42,6 +42,7 @@ export async function POST(req: NextRequest) {
     // Full listing-by-listing check once a day, at 3am Texas time.
     if (new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "America/Chicago" }) === "3") {
       await run("ebayPushAll", pushAll);
+      await run("ebayFeedback", () => importEbayFeedback(false));
     }
   }
   await run("dailySummary", maybeDailySummary);

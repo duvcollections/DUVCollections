@@ -15,6 +15,8 @@ export type Review = {
   body: string;
   status: "pending" | "approved" | "rejected";
   createdAt: string;
+  /** "ebay" = buyer feedback imported from eBay for this listing. */
+  source: "site" | "ebay";
   email?: string;
 };
 
@@ -28,6 +30,7 @@ const fromRow = (r: Row, withEmail = false): Review => ({
   body: String(r.body ?? ""),
   status: (["pending", "approved", "rejected"].includes(String(r.status)) ? r.status : "pending") as Review["status"],
   createdAt: String(r.created_at),
+  source: r.source === "ebay" ? "ebay" : "site",
   ...(withEmail ? { email: String(r.email) } : {}),
 });
 
@@ -96,16 +99,34 @@ export async function addReview(r: {
   return (res as { meta: { changes: number } }).meta.changes ? "ok" : "duplicate";
 }
 
-export async function listReviews(status: Review["status"] | "all"): Promise<Review[]> {
+export async function listReviews(status: Review["status"] | "all", source?: Review["source"]): Promise<Review[]> {
   const db = await getDb();
   if (!db) return [];
-  const sql =
-    status === "all"
-      ? "SELECT * FROM reviews ORDER BY created_at DESC LIMIT 300"
-      : "SELECT * FROM reviews WHERE status = ? ORDER BY created_at DESC LIMIT 300";
-  const stmt = db.prepare(sql);
-  const { results } = await (status === "all" ? stmt : stmt.bind(status)).all<Row>();
+  const where: string[] = [];
+  const args: string[] = [];
+  if (status !== "all") (where.push("status = ?"), args.push(status));
+  if (source) (where.push("source = ?"), args.push(source));
+  const sql = `SELECT * FROM reviews ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY created_at DESC LIMIT 300`;
+  const { results } = await db.prepare(sql).bind(...args).all<Row>();
   return results.map((r) => fromRow(r, true));
+}
+
+/** Publish every waiting review imported from eBay (Admin → Reviews bulk action). */
+export async function approveAllEbay(): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  const r = await db.prepare("UPDATE reviews SET status = 'approved' WHERE source = 'ebay' AND status = 'pending'").run();
+  return Number((r as { meta?: { changes?: number } }).meta?.changes ?? 0);
+}
+
+export async function countBySource(): Promise<{ ebayPending: number; ebayTotal: number }> {
+  const db = await getDb();
+  if (!db) return { ebayPending: 0, ebayTotal: 0 };
+  const r = await db
+    .prepare("SELECT SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS p, COUNT(*) AS n FROM reviews WHERE source = 'ebay'")
+    .first<{ p: number | null; n: number }>()
+    .catch(() => null);
+  return { ebayPending: Number(r?.p ?? 0), ebayTotal: Number(r?.n ?? 0) };
 }
 
 export async function setReviewStatus(id: number, status: Review["status"]): Promise<void> {

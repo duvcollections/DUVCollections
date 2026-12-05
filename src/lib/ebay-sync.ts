@@ -354,3 +354,117 @@ export async function takeBaseline(): Promise<{ matched: number; updated: number
   await log("in", null, null, `Baseline taken: ${rows.filter((r) => r.active).length} live listings, ${updated} stock levels updated, ${ordersMarked} past eBay orders marked as counted.`);
   return { matched: rows.filter((r) => r.active).length, updated, ordersMarked };
 }
+
+// ── eBay feedback → product reviews ───────────────────────────────────────
+//
+// Buyer feedback left on eBay for a listing linked to a product here becomes a
+// review of that product, marked "Verified eBay buyer". eBay feedback has no
+// stars, so Positive = 5, Neutral = 3, Negative = 1. Every imported review
+// waits in Admin → Reviews like any other. eBay's automatic "delivered on time"
+// feedback isn't written by the buyer, so it's skipped.
+
+const EBAY_AUTO_FEEDBACK = /^order delivered on time with no problems\.?$/i;
+const STARS: Record<string, number> = { Positive: 5, Neutral: 3, Negative: 1 };
+
+type Feedback = { id: string; itemId: string; user: string; text: string; type: string; time: string; itemTitle: string };
+
+async function ebayFeedback(token: string): Promise<Feedback[]> {
+  const out: Feedback[] = [];
+  for (let page = 1; page <= 50; page++) {
+    const xml = `<?xml version="1.0" encoding="utf-8"?>
+<GetFeedbackRequest xmlns="urn:ebay:apis:eBLBaseComponents">
+  <FeedbackType>FeedbackReceivedAsSeller</FeedbackType>
+  <DetailLevel>ReturnAll</DetailLevel>
+  <Pagination><EntriesPerPage>200</EntriesPerPage><PageNumber>${page}</PageNumber></Pagination>
+</GetFeedbackRequest>`;
+    const res = await fetch("https://api.ebay.com/ws/api.dll", {
+      method: "POST",
+      headers: {
+        "X-EBAY-API-CALL-NAME": "GetFeedback",
+        "X-EBAY-API-SITEID": "0",
+        "X-EBAY-API-COMPATIBILITY-LEVEL": "1193",
+        "X-EBAY-API-IAF-TOKEN": token,
+        "content-type": "text/xml",
+      },
+      body: xml,
+    });
+    const text = await res.text();
+    if (!res.ok || !/<Ack>(Success|Warning)<\/Ack>/.test(text)) {
+      throw new Error(/<LongMessage>([^<]+)<\/LongMessage>/.exec(text)?.[1] ?? `GetFeedback failed (${res.status}).`);
+    }
+    const tag = (s: string, t: string) => new RegExp(`<${t}>([\\s\\S]*?)</${t}>`).exec(s)?.[1] ?? "";
+    const blocks = text.split("<FeedbackDetail>").slice(1);
+    for (const b of blocks) {
+      if (tag(b, "Role") && tag(b, "Role") !== "Seller") continue;
+      out.push({
+        id: tag(b, "FeedbackID"),
+        itemId: tag(b, "ItemID"),
+        user: tag(b, "CommentingUser"),
+        text: decodeXml(tag(b, "CommentText")).trim(),
+        type: tag(b, "CommentType"),
+        time: tag(b, "CommentTime"),
+        itemTitle: decodeXml(tag(b, "ItemTitle")),
+      });
+    }
+    const pages = Number(/<TotalNumberOfPages>(\d+)<\/TotalNumberOfPages>/.exec(text)?.[1] ?? 1);
+    if (page >= pages || blocks.length === 0) break;
+  }
+  return out;
+}
+
+const decodeXml = (s: string) =>
+  s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+
+/** eBay usernames are shown masked, the way eBay itself shows them: "j***n". */
+const maskUser = (u: string) => (u.length <= 2 ? `${u[0] ?? "e"}***` : `${u[0]}***${u[u.length - 1]}`);
+
+/**
+ * Import eBay feedback as product reviews. With dryRun, only reports what it
+ * would do. Safe to repeat: each feedback is imported once.
+ */
+export async function importEbayFeedback(dryRun = false): Promise<{
+  total: number;
+  linked: number;
+  skippedAuto: number;
+  skippedEmpty: number;
+  unlinked: number;
+  imported: number;
+  byType: Record<string, number>;
+  sample: { product: string; type: string; text: string }[];
+}> {
+  const db = await getDb();
+  if (!db) throw new Error("No database.");
+  const token = await accessToken(true);
+  const all = await ebayFeedback(token);
+  const { results } = await db
+    .prepare("SELECT sku, title, ebay_item_id FROM products WHERE ebay_item_id IS NOT NULL AND ebay_item_id != ''")
+    .all<{ sku: string; title: string; ebay_item_id: string }>();
+  const byItem = new Map(results.map((r) => [r.ebay_item_id, r]));
+
+  let skippedAuto = 0, skippedEmpty = 0, unlinked = 0, linked = 0, imported = 0;
+  const byType: Record<string, number> = {};
+  const sample: { product: string; type: string; text: string }[] = [];
+  for (const f of all) {
+    const p = byItem.get(f.itemId);
+    if (!p) { unlinked++; continue; }
+    if (!f.text) { skippedEmpty++; continue; }
+    if (EBAY_AUTO_FEEDBACK.test(f.text)) { skippedAuto++; continue; }
+    const rating = STARS[f.type];
+    if (!rating) continue;
+    linked++;
+    byType[f.type] = (byType[f.type] ?? 0) + 1;
+    if (sample.length < 8) sample.push({ product: p.title, type: f.type, text: f.text.slice(0, 140) });
+    if (dryRun) continue;
+    const when = f.time ? f.time.replace("T", " ").replace(/\.\d+Z$|Z$/, "") : null;
+    const r = await db
+      .prepare(
+        `INSERT OR IGNORE INTO reviews (sku, session_id, email, name, rating, title, body, status, source, created_at)
+         VALUES (?, ?, '', ?, ?, '', ?, 'pending', 'ebay', COALESCE(?, datetime('now')))`,
+      )
+      .bind(p.sku, `ebay:${f.id}`, maskUser(f.user), rating, f.text.slice(0, 2000), when)
+      .run();
+    if ((r as { meta?: { changes?: number } }).meta?.changes) imported++;
+  }
+  if (!dryRun) await setState("ebay-feedback-last", new Date().toISOString());
+  return { total: all.length, linked, skippedAuto, skippedEmpty, unlinked, imported, byType, sample };
+}
