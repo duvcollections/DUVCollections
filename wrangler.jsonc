@@ -15,6 +15,10 @@
       "database_id": "3707b26b-20c6-42d2-a45a-2314b081a875"
     }
   ],
+  // Workers AI: drafts support replies for staff to review. Never sends anything itself.
+  "ai": {
+    "binding": "AI"
+  },
   "observability": {
     "enabled": true
   }

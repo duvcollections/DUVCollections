@@ -53,6 +53,27 @@ export function ReplyBox({ id, status, customer, me }: { id: number; status: Sta
     }
   }
 
+  async function aiDraft() {
+    if (reply.trim() && !confirm("Replace what you've written with an AI draft?")) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/admin/support/draft", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error ?? "Couldn't draft.");
+      setReply(d.draft);
+      setMsg({ ok: true, text: "Draft ready — read it, edit anything, then send. It's never sent automatically." });
+    } catch (e) {
+      setMsg({ ok: false, text: (e as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function setStatus(s: Status) {
     if (await post({ action: "status", status: s })) router.refresh();
   }
@@ -62,7 +83,12 @@ export function ReplyBox({ id, status, customer, me }: { id: number; status: Sta
 
   return (
     <form onSubmit={send} className="rounded-2xl border border-duv-line bg-white p-5 shadow-card">
-      <h2 className="font-display text-lg font-extrabold tracking-tight">Reply</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-display text-lg font-extrabold tracking-tight">Reply</h2>
+        <button type="button" onClick={aiDraft} disabled={busy} className="rounded-full bg-iris/10 px-3 py-1.5 text-[12.5px] font-bold text-iris hover:bg-iris/20 disabled:opacity-50">
+          ✦ Draft a reply
+        </button>
+      </div>
       <p className="mt-1 text-[12.5px] text-duv-muted">
         Sent from support@duvcollections.com in DUV branding. Their reply goes to info@.
       </p>

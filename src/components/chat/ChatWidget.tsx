@@ -84,6 +84,7 @@ export function ChatWidget() {
       });
       const d = (await res.json()) as {
         found?: boolean; order?: CustomerOrderView; message?: string; error?: string;
+        live?: { status: string; detail: string | null; city: string | null; state: string | null; updatedAt: string | null; eta: string | null } | null;
       };
       if (d.error) {
         say({ from: "bot", text: d.error, chips: openerChips() });
@@ -92,8 +93,11 @@ export function ChatWidget() {
         say({
           from: "bot",
           text:
-            o.status === "shipped"
-              ? `Found it. ${o.ref} shipped${o.shippedAt ? "" : ""} via ${o.carrier}. Delivery normally takes ${site.policy.deliveryEstimate} from dispatch.`
+            o.status === "shipped" && d.live
+              ? `Found it. ${o.ref} is ${describeLive(d.live)}` +
+                (d.live.eta ? ` Expected ${new Date(d.live.eta).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}.` : "")
+              : o.status === "shipped"
+              ? `Found it. ${o.ref} shipped via ${o.carrier}. Delivery normally takes ${site.policy.deliveryEstimate} from dispatch.`
               : `Found it. ${o.ref} is paid and being packed. Orders leave us within ${site.policy.handlingDays}, and you'll get tracking by email the moment the label is bought.`,
           order: o,
         });
@@ -341,4 +345,19 @@ function OrderCard({ order }: { order: CustomerOrderView }) {
       )}
     </div>
   );
+}
+
+/** "in transit — last seen in Dallas, TX (Dec 5)." from a carrier status. */
+function describeLive(l: { status: string; detail: string | null; city: string | null; state: string | null; updatedAt: string | null }): string {
+  const words: Record<string, string> = {
+    DELIVERED: "delivered",
+    TRANSIT: "on its way",
+    PRE_TRANSIT: "labelled and waiting for the carrier to scan it",
+    RETURNED: "being returned to us",
+    FAILURE: "held up — the carrier reported a problem",
+    UNKNOWN: "shipped",
+  };
+  const where = [l.city, l.state].filter(Boolean).join(", ");
+  const when = l.updatedAt ? new Date(l.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+  return `${words[l.status] ?? "on its way"}${where ? ` — last scanned in ${where}${when ? ` (${when})` : ""}` : ""}.${l.detail && l.status !== "DELIVERED" ? ` Carrier says: “${l.detail}”.` : ""}`;
 }

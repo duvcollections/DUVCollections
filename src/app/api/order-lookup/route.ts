@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findOrderForCustomer, toCustomerView } from "@/lib/orders-admin";
 import { trackingUrl } from "@/lib/email";
+import { trackShipment } from "@/lib/shippo";
 
 /**
  * Guest order lookup.
@@ -51,6 +52,16 @@ export async function POST(req: NextRequest) {
 
   if (!order) return notFound;
 
+  // Live carrier status for shipped orders. Best effort: a slow or failed
+  // carrier lookup never stops us answering with what we know.
+  let live = null;
+  if (order.carrier && order.tracking) {
+    live = await Promise.race([
+      trackShipment(order.carrier, order.tracking).catch(() => null),
+      new Promise<null>((r) => setTimeout(() => r(null), 4000)),
+    ]);
+  }
+
   // Only what the buyer already knows. No phone, no internal ids.
-  return NextResponse.json({ found: true, order: toCustomerView(order, trackingUrl) });
+  return NextResponse.json({ found: true, order: toCustomerView(order, trackingUrl), live });
 }
