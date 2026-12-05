@@ -126,7 +126,7 @@ export default function Returns() {
           <strong>Pierced jewelry that has been worn</strong> — nose studs, nose rings and
           earrings. This is a hygiene rule, not a commercial one, and we cannot make exceptions.
         </li>
-        <li>Items returned after {P.returnWindowDays} days, or without an RMA number.</li>
+        <li>Items returned after {P.returnWindowDays} days, or without a return number.</li>
         <li>
           Items damaged after delivery — dropped, misused, run through a press at the wrong
           temperature, or stored somewhere hot or damp.
