@@ -50,7 +50,7 @@ async function readState(key: string): Promise<string | null> {
   return r?.value ?? null;
 }
 
-export async function ebayStatus(): Promise<{ configured: boolean; connected: boolean; lastPull: string | null; lastError: string | null; mapped: number }> {
+export async function ebayStatus(): Promise<{ configured: boolean; connected: boolean; baselineAt: string | null; lastPull: string | null; lastError: string | null; mapped: number }> {
   const db = await getDb();
   const mapped = await db
     ?.prepare("SELECT COUNT(*) AS n FROM products WHERE ebay_item_id IS NOT NULL AND ebay_item_id != '' AND archived = 0")
@@ -58,7 +58,8 @@ export async function ebayStatus(): Promise<{ configured: boolean; connected: bo
     .catch(() => null);
   return {
     configured: Boolean(await ebayCreds()),
-    connected: Boolean(await readState("ebay-refresh-token")),
+    connected: Boolean((await readState("ebay-refresh-token")) || (await readState("ebay-refresh-token-hold"))),
+    baselineAt: (await readState("ebay-baseline-at")) || null,
     lastPull: await readState("ebay-last-pull"),
     lastError: await readState("ebay-last-error"),
     mapped: Number(mapped?.n ?? 0),
@@ -91,10 +92,11 @@ export async function exchangeCode(code: string): Promise<void> {
 
 let cached: { token: string; exp: number } | null = null;
 
-async function accessToken(): Promise<string> {
+async function accessToken(allowHeld = false): Promise<string> {
   if (cached && cached.exp > Date.now() + 60_000) return cached.token;
   const c = await ebayCreds();
-  const refresh = await readState("ebay-refresh-token");
+  const refresh =
+    (await readState("ebay-refresh-token")) || (allowHeld ? await readState("ebay-refresh-token-hold") : null);
   if (!c || !refresh) throw new Error("eBay isn't connected.");
   const res = await fetch(TOKEN, {
     method: "POST",
@@ -116,9 +118,14 @@ async function log(direction: "in" | "out", sku: string | null, itemId: string |
 }
 
 /** eBay → site: apply the last 3 days of paid eBay orders to our stock. */
+/** Sync only runs once a baseline exists (see takeBaseline). */
+async function baselineTaken(): Promise<boolean> {
+  return Boolean(await readState("ebay-baseline-at"));
+}
+
 export async function pullEbayOrders(): Promise<{ orders: number; applied: number }> {
   const db = await getDb();
-  if (!db) return { orders: 0, applied: 0 };
+  if (!db || !(await baselineTaken())) return { orders: 0, applied: 0 };
   const token = await accessToken();
   const since = new Date(Date.now() - 3 * 86400_000).toISOString();
   const res = await fetch(
@@ -177,7 +184,7 @@ export async function pushStock(sku: string): Promise<boolean> {
     .bind(sku)
     .first<{ ebay_item_id: string | null; stock: number | null }>();
   if (!p?.ebay_item_id || p.stock === null) return false;
-  if (!(await readState("ebay-refresh-token"))) return false;
+  if (!(await readState("ebay-refresh-token")) || !(await baselineTaken())) return false;
   const token = await accessToken();
   const xml = `<?xml version="1.0" encoding="utf-8"?>
 <ReviseInventoryStatusRequest xmlns="urn:ebay:apis:eBLBaseComponents">
@@ -215,7 +222,7 @@ export async function pushStockSafe(skus: string[]): Promise<void> {
 /** Nightly: make every mapped eBay listing match our stock. */
 export async function pushAll(): Promise<number> {
   const db = await getDb();
-  if (!db || !(await readState("ebay-refresh-token"))) return 0;
+  if (!db || !(await readState("ebay-refresh-token")) || !(await baselineTaken())) return 0;
   const { results } = await db
     .prepare("SELECT sku FROM products WHERE ebay_item_id IS NOT NULL AND ebay_item_id != '' AND stock IS NOT NULL AND archived = 0")
     .all<{ sku: string }>();
@@ -232,4 +239,118 @@ export async function syncLog(limit = 50) {
     .bind(limit)
     .all<{ id: number; direction: string; sku: string | null; item_id: string | null; detail: string; ok: number; created_at: string }>();
   return results;
+}
+
+// ── Baseline ──────────────────────────────────────────────────────────────
+//
+// The catalogue was imported from eBay, so site stock already reflects past
+// eBay sales. Before the first sync we (1) read eBay's live quantities and
+// make site stock match them, and (2) mark every recent eBay order as already
+// counted, so the first pull doesn't subtract those sales a second time.
+
+export type BaselineRow = { sku: string; title: string; itemId: string; site: number | null; ebay: number | null; active: boolean };
+
+/** Live quantity available on each active eBay listing (Trading API). */
+async function ebayActiveQuantities(token: string): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  for (let page = 1; page <= 20; page++) {
+    const xml = `<?xml version="1.0" encoding="utf-8"?>
+<GetMyeBaySellingRequest xmlns="urn:ebay:apis:eBLBaseComponents">
+  <ActiveList><Include>true</Include><Pagination><EntriesPerPage>200</EntriesPerPage><PageNumber>${page}</PageNumber></Pagination></ActiveList>
+  <DetailLevel>ReturnAll</DetailLevel>
+</GetMyeBaySellingRequest>`;
+    const res = await fetch("https://api.ebay.com/ws/api.dll", {
+      method: "POST",
+      headers: {
+        "X-EBAY-API-CALL-NAME": "GetMyeBaySelling",
+        "X-EBAY-API-SITEID": "0",
+        "X-EBAY-API-COMPATIBILITY-LEVEL": "1193",
+        "X-EBAY-API-IAF-TOKEN": token,
+        "content-type": "text/xml",
+      },
+      body: xml,
+    });
+    const text = await res.text();
+    if (!res.ok || !/<Ack>(Success|Warning)<\/Ack>/.test(text)) {
+      throw new Error(/<LongMessage>([^<]+)<\/LongMessage>/.exec(text)?.[1] ?? `GetMyeBaySelling failed (${res.status}).`);
+    }
+    const active = /<ActiveList>([\s\S]*?)<\/ActiveList>/.exec(text)?.[1] ?? "";
+    for (const item of active.split("<Item>").slice(1)) {
+      const id = /<ItemID>(\d+)<\/ItemID>/.exec(item)?.[1];
+      const avail = /<QuantityAvailable>(\d+)<\/QuantityAvailable>/.exec(item)?.[1];
+      const qty = /<Quantity>(\d+)<\/Quantity>/.exec(item)?.[1];
+      const sold = /<QuantitySold>(\d+)<\/QuantitySold>/.exec(item)?.[1];
+      if (!id) continue;
+      out.set(id, avail !== undefined ? Number(avail) : Math.max(0, Number(qty ?? 0) - Number(sold ?? 0)));
+    }
+    const pages = Number(/<TotalNumberOfPages>(\d+)<\/TotalNumberOfPages>/.exec(active)?.[1] ?? 1);
+    if (page >= pages) break;
+  }
+  return out;
+}
+
+/** Read-only: site stock vs eBay for every linked product. */
+export async function baselineReport(): Promise<BaselineRow[]> {
+  const db = await getDb();
+  if (!db) return [];
+  const token = await accessToken(true);
+  const live = await ebayActiveQuantities(token);
+  const { results } = await db
+    .prepare("SELECT sku, title, ebay_item_id, stock FROM products WHERE ebay_item_id IS NOT NULL AND ebay_item_id != '' AND archived = 0 ORDER BY title")
+    .all<{ sku: string; title: string; ebay_item_id: string; stock: number | null }>();
+  return results.map((r) => ({
+    sku: r.sku,
+    title: r.title,
+    itemId: r.ebay_item_id,
+    site: r.stock,
+    ebay: live.has(r.ebay_item_id) ? live.get(r.ebay_item_id)! : null,
+    active: live.has(r.ebay_item_id),
+  }));
+}
+
+/**
+ * Take the baseline: site stock := eBay's live quantity (active listings only),
+ * past 90 days of eBay orders marked as counted, then switch sync on.
+ */
+export async function takeBaseline(): Promise<{ matched: number; updated: number; ordersMarked: number }> {
+  const db = await getDb();
+  if (!db) throw new Error("No database.");
+  const token = await accessToken(true);
+  const rows = await baselineReport();
+
+  let updated = 0;
+  for (const r of rows) {
+    if (!r.active || r.ebay === null || r.site === r.ebay) continue;
+    await db.prepare("UPDATE products SET stock = ?, updated_at = datetime('now') WHERE sku = ?").bind(r.ebay, r.sku).run();
+    await log("in", r.sku, r.itemId, `Baseline: stock ${r.site ?? "—"}→${r.ebay} (eBay live quantity)`);
+    updated++;
+  }
+
+  let ordersMarked = 0;
+  const since = new Date(Date.now() - 90 * 86400_000).toISOString();
+  let url: string | null =
+    `https://api.ebay.com/sell/fulfillment/v1/order?limit=200&filter=${encodeURIComponent(`creationdate:[${since}..]`)}`;
+  for (let i = 0; url && i < 50; i++) {
+    const res: Response = await fetch(url, { headers: { authorization: `Bearer ${token}` } });
+    const j = (await res.json()) as { orders?: { orderId: string }[]; next?: string; errors?: { message: string }[] };
+    if (!res.ok) throw new Error(j.errors?.[0]?.message ?? `eBay orders request failed (${res.status}).`);
+    for (const o of j.orders ?? []) {
+      const r = await db
+        .prepare("INSERT OR IGNORE INTO stock_applied (session_id, detail) VALUES (?, 'baseline')")
+        .bind(`ebay:${o.orderId}`)
+        .run();
+      if ((r as { meta?: { changes?: number } }).meta?.changes) ordersMarked++;
+    }
+    url = j.next ?? null;
+  }
+
+  // Switch sync on.
+  const held = await readState("ebay-refresh-token-hold");
+  if (held) {
+    await setState("ebay-refresh-token", held);
+    await setState("ebay-refresh-token-hold", "");
+  }
+  await setState("ebay-baseline-at", new Date().toISOString());
+  await log("in", null, null, `Baseline taken: ${rows.filter((r) => r.active).length} live listings, ${updated} stock levels updated, ${ordersMarked} past eBay orders marked as counted.`);
+  return { matched: rows.filter((r) => r.active).length, updated, ordersMarked };
 }
