@@ -5,6 +5,7 @@ import { sendAbandonedCartEmail } from "@/lib/email";
 import { claimCartReminder } from "@/lib/products-repo";
 import { site } from "@/lib/site";
 import { fulfil, parseSkus } from "@/lib/fulfil";
+import { raiseAlert } from "@/lib/monitor";
 
 
 /**
@@ -183,9 +184,22 @@ export async function POST(req: NextRequest) {
       break;
     }
 
-    case "charge.dispute.created":
-      console.log(`[order] DISPUTE opened ${event.data.object.id} — respond in Stripe`);
+    case "charge.dispute.created": {
+      const d = event.data.object;
+      console.log(`[order] DISPUTE opened ${d.id}`);
+      try {
+        await raiseAlert({
+          key: `dispute:${d.id}`,
+          severity: "urgent",
+          title: `A customer disputed a $${(d.amount / 100).toFixed(2)} charge`,
+          detail: `Reason: ${d.reason.replace(/_/g, " ")}. Evidence is due ${d.evidence_details?.due_by ? new Date(d.evidence_details.due_by * 1000).toDateString() : "soon"} — it's pre-filled in admin, just review and submit.`,
+          link: "/admin/disputes",
+        });
+      } catch (err) {
+        console.error("[order] dispute alert failed:", err);
+      }
       break;
+    }
 
     default:
       break;

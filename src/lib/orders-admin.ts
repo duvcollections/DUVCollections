@@ -71,7 +71,7 @@ function describePayment(charge: Stripe.Charge | null): string | null {
 
 const cents = (n: number | null | undefined) => (n ?? 0) / 100;
 
-function toOrder(s: Stripe.Checkout.Session): Order {
+export function toOrder(s: Stripe.Checkout.Session): Order {
   const m = s.metadata ?? {};
   const shipped = Boolean(m.tracking);
 

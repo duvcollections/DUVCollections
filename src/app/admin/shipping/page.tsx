@@ -29,6 +29,11 @@ export default async function Shipping() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-extrabold tracking-[-0.025em]">Shipping</h1>
+          {connected && (
+            <Link href="/admin/shipping/batch" className="btn btn-lime mt-3">
+              Morning batch: buy &amp; print all labels →
+            </Link>
+          )}
           <p className="mt-1.5 text-[14.5px] text-duv-muted">
             {connected
               ? "Live rates and labels through Shippo, with the CSV route to Pirate Ship still here as a fallback."

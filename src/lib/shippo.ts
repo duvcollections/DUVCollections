@@ -280,7 +280,7 @@ type RawTransaction = {
  * Buy a label for a rate. Spends real money — only ever called from an endpoint
  * that a signed-in admin triggered by hand.
  */
-export async function buyLabel(rateId: string): Promise<BoughtLabel> {
+export async function buyLabel(rateId: string, fileType: "PDF_4x6" | "PNG" = "PDF_4x6"): Promise<BoughtLabel> {
   const key = await shippoKey();
   if (!key) throw new ShippoError("Shippo isn't connected.");
 
@@ -290,7 +290,7 @@ export async function buyLabel(rateId: string): Promise<BoughtLabel> {
     body: JSON.stringify({
       rate: rateId,
       // 4x6 is what every thermal label printer expects.
-      label_file_type: "PDF_4x6",
+      label_file_type: fileType,
       async: false,
     }),
   });
