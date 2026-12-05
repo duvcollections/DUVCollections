@@ -363,7 +363,7 @@ export async function takeBaseline(): Promise<{ matched: number; updated: number
 // waits in Admin → Reviews like any other. eBay's automatic "delivered on time"
 // feedback isn't written by the buyer, so it's skipped.
 
-const EBAY_AUTO_FEEDBACK = /^order delivered on time with no (problems|issues)\.?$/i;
+const EBAY_AUTO_FEEDBACK = /^(order delivered on time with no (problems|issues)|order completed successfully\s*[—–-]\s*tracked and on time)\.?$/i;
 const STARS: Record<string, number> = { Positive: 5, Neutral: 3, Negative: 1 };
 
 type Feedback = { id: string; itemId: string; user: string; text: string; type: string; time: string; itemTitle: string };
