@@ -505,7 +505,7 @@ async function resolveOldItems(token: string, itemIds: string[]): Promise<Map<st
           }
           await db
             .prepare("INSERT OR REPLACE INTO ebay_item_alias (item_id, sku, title, how) VALUES (?, ?, ?, ?)")
-            .bind(id, sku, decodeXml(title).slice(0, 200), how)
+            .bind(id, sku, decodeXml(ok ? title : (/<LongMessage>([^<]+)<\/LongMessage>/.exec(text)?.[1] ?? "no response")).slice(0, 200), how)
             .run();
           known.set(id, sku);
         }),
