@@ -10,7 +10,7 @@ const ITEMS = [
   {
     ink: "#00CFFF",
     title: "Free shipping over " + money(site.policy.freeShippingThreshold),
-    body: `Flat ${money(site.policy.shippingFlatRate)} below that. Dispatched in ${site.policy.handlingDays}.`,
+    body: `Live carrier rates below that. Dispatched in ${site.policy.handlingDays}.`,
   },
   {
     ink: "#FF2E93",

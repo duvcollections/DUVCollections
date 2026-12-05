@@ -201,7 +201,7 @@ export function CartProvider({
       shippingLabel: count === 0 ? "" : quote.label,
       weightOz: quote.weightOz,
       /** True when the basket is too heavy for free shipping whatever the spend. */
-      tooHeavyForFree: quote.weightOz > site.policy.freeShippingMaxOz,
+      tooHeavyForFree: false,
     };
   }, [catalog, lines, ready, add, setQty, remove, clear]);
 

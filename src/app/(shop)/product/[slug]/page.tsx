@@ -75,7 +75,6 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   // This item on its own, priced exactly as checkout will price it: by
   // weight, free only when it is over the threshold AND light enough.
   const ship = quoteShipping([{ sku: p.sku, qty: 1 }], [p], p.price);
-  const heavy = (p.shipWeightOz ?? 4) > site.policy.freeShippingMaxOz;
   const avail = availability(p);
 
   // Product structured data — this is what puts your price and availability
@@ -235,14 +234,12 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             <li className="rounded-[20px] bg-white p-4 ring-1 ring-ink/8">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-iris">Shipping</p>
               <p className="mt-1.5 text-[14px] font-bold text-ink">
-                {ship.free ? "Free US shipping" : `${money(ship.amount / 100)} on its own`}
+                {ship.free ? "Free US shipping" : "Live rates at checkout"}
               </p>
               <p className="mt-1 text-[12.5px] leading-snug text-duv-muted">
                 {ship.free
                   ? "On this item, to any US address."
-                  : heavy
-                    ? "Weight-based rate — this one is too heavy to ship free."
-                    : `Free once your order passes ${money(site.policy.freeShippingThreshold)}.`}
+                  : `Enter your ZIP in the cart. Free once your order reaches ${money(site.policy.freeShippingThreshold)}.`}
               </p>
             </li>
             <li className="rounded-[20px] bg-white p-4 ring-1 ring-ink/8">

@@ -1,3 +1,4 @@
+import { bandFor } from "@/lib/shipping-rates";
 import type { Product } from "@/lib/catalog";
 import { availability } from "@/lib/catalog";
 import { site } from "@/lib/site";
@@ -66,8 +67,10 @@ export function buildFeed(items: FeedItem[]): string {
   const rows = items
     .map(({ product: p, imageUrl }) => {
       const avail = availability(p) === "out-of-stock" ? "out_of_stock" : "in_stock";
+      // Free over the threshold; otherwise our weight-band estimate for this
+      // item on its own (checkout uses live carrier rates by ZIP).
       const shipping =
-        p.price >= site.policy.freeShippingThreshold ? 0 : site.policy.shippingFlatRate;
+        p.price >= site.policy.freeShippingThreshold ? 0 : bandFor((p.shipWeightOz ?? 4) + 3).price;
 
       // A product with no UPC must say so explicitly, or Google holds the item
       // waiting for an identifier it is never going to receive.

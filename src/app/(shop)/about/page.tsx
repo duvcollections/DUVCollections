@@ -74,9 +74,9 @@ export default async function About() {
 
           <h2>How we price</h2>
           <p>
-            The price on the product page is the price of the product. Shipping is priced by
-            parcel weight, and free on orders over ${site.policy.freeShippingThreshold} that weigh
-            under 2 lb. Sales tax is calculated by your address at
+            The price on the product page is the price of the product. Orders of $
+            {site.policy.freeShippingThreshold} or more ship free; below that you pay the live
+            carrier rate, shown in your cart before you check out. Sales tax is calculated by your address at
             checkout. There is no handling fee, no card surcharge, and nothing added at the last
             step. If that sounds like a low bar, count how many stores clear it.
           </p>

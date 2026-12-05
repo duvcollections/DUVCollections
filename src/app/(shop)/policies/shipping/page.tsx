@@ -24,14 +24,17 @@ export default function Shipping() {
           <tr><th>Order subtotal</th><th>Shipping</th></tr>
         </thead>
         <tbody>
-          <tr><td>Under {money(P.freeShippingThreshold)}</td><td>{money(P.shippingFlatRate)} flat rate</td></tr>
-          <tr><td>{money(P.freeShippingThreshold)} and over</td><td><strong>Free</strong></td></tr>
+          <tr><td>Under {money(P.freeShippingThreshold)}</td><td>Live carrier rate for your parcel and ZIP code</td></tr>
+          <tr><td>{money(P.freeShippingThreshold)} and over</td><td><strong>Free</strong> standard shipping</td></tr>
         </tbody>
       </table>
       <p>
-        The rate is flat regardless of how many items you order or how much they weigh. Shipping
-        is calculated on the subtotal before sales tax. If a discount code brings your subtotal
-        below {money(P.freeShippingThreshold)}, the flat rate applies.
+        Below {money(P.freeShippingThreshold)}, shipping is the carrier&rsquo;s live rate (USPS or UPS)
+        for your parcel&rsquo;s weight and your ZIP code. Enter your ZIP in the cart to see the
+        options and exact prices before you check out; you choose the service on the payment page.
+        Free shipping is our standard service — faster services stay available at their normal
+        price. The threshold is checked on the subtotal before sales tax, so if a discount code
+        brings your subtotal below {money(P.freeShippingThreshold)}, the live rate applies.
       </p>
 
       <h2>Where we ship</h2>

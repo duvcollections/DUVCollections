@@ -148,7 +148,8 @@ export default function Payment() {
       <h2>Free shipping threshold</h2>
       <p>
         Orders of {money(site.policy.freeShippingThreshold)} or more (before tax) ship free within
-        the US. Below that, shipping is a flat {money(site.policy.shippingFlatRate)}. Full detail
+        the US. Below that, shipping is the live carrier rate for your parcel, shown before you
+        pay. Full detail
         in the <a href="/policies/shipping">Shipping Policy</a>.
       </p>
     </PolicyLayout>

@@ -95,7 +95,7 @@ export const site = {
   },
 
   // Bumped whenever a policy page changes, so customers can see what they agreed to
-  policiesLastUpdated: "August 21, 2026",
+  policiesLastUpdated: "December 5, 2026",
 } as const;
 
 export const money = (n: number) =>

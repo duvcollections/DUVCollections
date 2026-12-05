@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const FAQ: { q: string; a: string }[] = [
   {
     q: "How much is shipping?",
-    a: `Flat ${money(site.policy.shippingFlatRate)} anywhere in the US, free on orders over ${money(site.policy.freeShippingThreshold)} before tax. The rate does not change with weight or item count.`,
+    a: `Free on orders of ${money(site.policy.freeShippingThreshold)} or more (before tax), anywhere in the US. Below that you pay the live carrier rate for your parcel — enter your ZIP in the cart and you will see the exact options and prices before you check out.`,
   },
   {
     q: "How quickly do orders ship?",

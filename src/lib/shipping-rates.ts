@@ -115,14 +115,15 @@ export function quoteShipping(
   const weightOz = cartWeightOz(lines, products);
   const band = bandFor(weightOz);
 
-  const qualifiesOnValue = subtotalDollars >= site.policy.freeShippingThreshold;
-  const lightEnoughToGiveAway = weightOz <= site.policy.freeShippingMaxOz;
-  const free = qualifiesOnValue && lightEnoughToGiveAway;
+  // Store policy (Dec 2026): every order of $75 or more ships free, whatever
+  // it weighs. Heavy parcels over the threshold now cost the shop the label —
+  // a deliberate trade for a simple promise.
+  const free = subtotalDollars >= site.policy.freeShippingThreshold;
 
   return {
     amount: free ? 0 : Math.round(band.price * 100),
     label: free
-      ? `Free shipping (orders over $${site.policy.freeShippingThreshold})`
+      ? `Free shipping (orders $${site.policy.freeShippingThreshold}+)`
       : band.label,
     weightOz,
     free,

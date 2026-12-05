@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { stripeClient, secret } from "@/lib/stripe";
 import { priceCart } from "@/lib/orders";
 import { site } from "@/lib/site";
+import { isZip, shippingOptions, type ShipOption } from "@/lib/live-shipping";
 
 
 /**
@@ -24,6 +25,23 @@ export async function POST(req: NextRequest) {
   if ("error" in priced) {
     return NextResponse.json({ error: priced.error }, { status: 400 });
   }
+
+  // Shipping options are re-quoted here, never taken from the browser. With a
+  // ZIP the shopper gets live carrier rates; without one, the weight-band
+  // estimate keeps checkout working.
+  const zip = (body as { zip?: unknown })?.zip;
+  const options: ShipOption[] = isZip(zip)
+    ? (await shippingOptions(priced.weightOz, priced.subtotal, zip)).options
+    : [
+        {
+          id: "standard",
+          label: priced.shippingLabel,
+          amountCents: priced.shipping,
+          free: priced.freeShipping,
+          minDays: 4,
+          maxDays: 9,
+        },
+      ];
 
   let stripe;
   try {
@@ -57,24 +75,23 @@ export async function POST(req: NextRequest) {
       automatic_tax: { enabled: true },
 
       shipping_address_collection: { allowed_countries: ["US"] },
-      shipping_options: [
-        {
-          shipping_rate_data: {
-            type: "fixed_amount",
-            display_name: priced.shippingLabel,
-            fixed_amount: { amount: priced.shipping, currency: "usd" },
-            // Shipping is taxable in Texas and most US states. Set explicitly
-            // rather than relying on the dashboard's preset, so the behaviour
-            // is visible here and cannot be changed by accident elsewhere.
-            tax_behavior: "exclusive",
-            tax_code: "txcd_92010001", // Shipping
-            delivery_estimate: {
-              minimum: { unit: "business_day", value: 3 },
-              maximum: { unit: "business_day", value: 7 },
-            },
+      // Stripe lists these on its own page and the shopper picks one there.
+      shipping_options: options.slice(0, 5).map((o) => ({
+        shipping_rate_data: {
+          type: "fixed_amount" as const,
+          display_name: o.label,
+          fixed_amount: { amount: o.amountCents, currency: "usd" },
+          // Shipping is taxable in Texas and most US states. Set explicitly
+          // rather than relying on the dashboard's preset.
+          tax_behavior: "exclusive" as const,
+          tax_code: "txcd_92010001", // Shipping
+          delivery_estimate: {
+            minimum: { unit: "business_day" as const, value: o.minDays },
+            maximum: { unit: "business_day" as const, value: o.maxDays },
           },
+          metadata: { service: o.id },
         },
-      ],
+      })),
 
       phone_number_collection: { enabled: true },
       billing_address_collection: "auto",
@@ -87,7 +104,8 @@ export async function POST(req: NextRequest) {
         skus: priced.lines.map((l) => `${l.sku}x${l.qty}`).join(","),
         // Charged shipping and parcel weight, so profit-per-order and the
         // rate-health check can compare against the real label cost later.
-        ship_charged: String(priced.shipping),
+        ship_charged: String(options[0]?.amountCents ?? priced.shipping),
+        ship_zip: isZip(zip) ? zip : "",
         ship_weight_oz: String(Math.round(priced.weightOz)),
       },
     });

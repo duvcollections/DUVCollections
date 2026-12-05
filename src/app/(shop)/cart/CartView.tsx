@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ProductImage } from "@/components/ProductImage";
 import { Mark } from "@/components/Mark";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { trackEvent } from "@/components/Analytics";
 
@@ -16,9 +16,81 @@ export function CartView() {
   const cancelled = useSearchParams().get("cancelled") === "1";
 
   const {
-    catalog, lines, ready, setQty, remove, subtotal, shipping, total,
-    freeShippingGap, count, shippingLabel, tooHeavyForFree,
+    catalog, lines, ready, setQty, remove, subtotal, shipping,
+    freeShippingGap, count,
   } = useCart();
+
+  // ---- live shipping ------------------------------------------------------
+  // The ZIP is remembered between visits; the quote is refreshed whenever the
+  // basket changes. The server prices everything — this only displays it.
+  type ShipOption = { id: string; label: string; amountCents: number; free: boolean; minDays: number; maxDays: number };
+  const [zip, setZip] = useState("");
+  const [zipDraft, setZipDraft] = useState("");
+  const [quote, setQuote] = useState<{ options: ShipOption[]; source: string; note?: string } | null>(null);
+  const [quoting, setQuoting] = useState(false);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("duv-zip") ?? "";
+      if (/^\d{5}$/.test(saved)) {
+        const id = requestAnimationFrame(() => {
+          setZip(saved);
+          setZipDraft(saved);
+        });
+        return () => cancelAnimationFrame(id);
+      }
+    } catch {
+      /* storage unavailable — the shopper just types it */
+    }
+  }, []);
+
+  const basketKey = lines.map((l) => `${l.sku}x${l.qty}`).join(",");
+  useEffect(() => {
+    if (!/^\d{5}$/.test(zip) || lines.length === 0) return;
+    let cancelled = false;
+    const t = window.setTimeout(async () => {
+      setQuoting(true);
+      setQuoteError(null);
+      try {
+        const res = await fetch("/api/shipping/rates", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ zip, lines: lines.map((l) => ({ sku: l.sku, qty: l.qty })) }),
+        });
+        const data = await res.json();
+        if (cancelled) return;
+        if (!res.ok) setQuoteError(data.error ?? "Couldn't get shipping rates.");
+        else setQuote(data);
+      } catch {
+        if (!cancelled) setQuoteError("Couldn't get shipping rates. Check your connection.");
+      } finally {
+        if (!cancelled) setQuoting(false);
+      }
+    }, 300);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zip, basketKey]);
+
+  function applyZip(e: React.FormEvent) {
+    e.preventDefault();
+    if (!/^\d{5}$/.test(zipDraft)) {
+      setQuoteError("Enter a 5-digit US ZIP code.");
+      return;
+    }
+    setZip(zipDraft);
+    try {
+      localStorage.setItem("duv-zip", zipDraft);
+    } catch {}
+  }
+
+  const cheapest = quote?.options[0];
+  const liveShipping = cheapest ? cheapest.amountCents / 100 : null;
+  const shownShipping = liveShipping ?? shipping;
+  const shownTotal = subtotal + shownShipping;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,7 +101,7 @@ export function CartView() {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lines: lines.map((l) => ({ sku: l.sku, qty: l.qty })) }),
+        body: JSON.stringify({ zip, lines: lines.map((l) => ({ sku: l.sku, qty: l.qty })) }),
       });
 
       // Parse defensively. If the endpoint is missing or misconfigured the body
@@ -54,7 +126,7 @@ export function CartView() {
 
       // Fire before the redirect: once we hand off to Stripe this page is gone,
       // and an event queued after navigation never sends.
-      trackEvent("Checkout started", { items: count, value: total.toFixed(2) });
+      trackEvent("Checkout started", { items: count, value: shownTotal.toFixed(2) });
 
       // Hand off to Stripe's hosted page. Card details never touch our servers.
       window.location.href = data.url;
@@ -155,27 +227,73 @@ export function CartView() {
         <div className="aura -right-16 -top-16 h-48 w-48 bg-iris/40" aria-hidden="true" />
         <h2 className="relative font-display text-2xl font-extrabold tracking-[-0.03em]">Order summary</h2>
 
-        {/* Only promise free shipping when the basket could actually get it.
-            Heavy baskets are excluded by weight however much is spent, and
-            dangling an offer the customer cannot reach is worse than silence. */}
-        {tooHeavyForFree ? (
-          <p className="relative mt-4 rounded-2xl bg-white/8 px-4 py-3 text-[13px] text-on-ink">
-            Shipping is priced by weight for heavier orders.
-          </p>
-        ) : (
-          freeShippingGap > 0 && (
-            <div className="relative mt-4 rounded-2xl bg-white/8 px-4 py-3.5">
-              <p className="text-[13px] font-semibold text-white">
-                Add <span className="text-lime">{money(freeShippingGap)}</span> more for free shipping.
-              </p>
-              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-lime to-sky transition-[width] duration-500"
-                  style={{ width: `${Math.min(100, (subtotal / site.policy.freeShippingThreshold) * 100)}%` }}
-                />
-              </div>
+        {freeShippingGap > 0 ? (
+          <div className="relative mt-4 rounded-2xl bg-white/8 px-4 py-3.5">
+            <p className="text-[13px] font-semibold text-white">
+              Add <span className="text-lime">{money(freeShippingGap)}</span> more for free shipping.
+            </p>
+            <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-lime to-sky transition-[width] duration-500"
+                style={{ width: `${Math.min(100, (subtotal / site.policy.freeShippingThreshold) * 100)}%` }}
+              />
             </div>
-          )
+          </div>
+        ) : (
+          <p className="relative mt-4 rounded-2xl bg-lime/15 px-4 py-3 text-[13px] font-semibold text-lime">
+            Your order ships free.
+          </p>
+        )}
+
+        {/* Live rates by ZIP */}
+        <form onSubmit={applyZip} className="relative mt-5">
+          <label htmlFor="ship-zip" className="text-[12px] font-bold uppercase tracking-[0.14em] text-on-ink">
+            Ship to ZIP code
+          </label>
+          <div className="mt-2 flex gap-2">
+            <input
+              id="ship-zip"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              maxLength={5}
+              value={zipDraft}
+              onChange={(e) => setZipDraft(e.target.value.replace(/\D/g, ""))}
+              placeholder="e.g. 75407"
+              className="min-w-0 flex-1 rounded-full border-0 bg-white/10 px-4 py-2.5 text-[15px] text-white ring-1 ring-white/15 placeholder:text-white/40 focus:ring-2 focus:ring-lime focus:outline-none"
+            />
+            <button type="submit" className="rounded-full bg-white px-4 py-2.5 text-[13.5px] font-bold text-ink hover:bg-lime">
+              {quoting ? "…" : zip ? "Update" : "Get rates"}
+            </button>
+          </div>
+          {quoteError && <p role="alert" className="mt-2 text-[12.5px] font-semibold text-[#ff8fa3]">{quoteError}</p>}
+        </form>
+
+        {quote && (
+          <ul className="relative mt-3 space-y-1.5" aria-label="Shipping options">
+            {quote.options.map((o, i) => (
+              <li
+                key={o.id + i}
+                className={`flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-[13px] ${
+                  i === 0 ? "bg-white/10 ring-1 ring-lime/40" : "bg-white/5"
+                }`}
+              >
+                <span>
+                  <span className="block font-semibold text-white">{o.label}</span>
+                  <span className="text-[12px] text-on-ink">
+                    Arrives in {o.minDays}–{o.maxDays} business days
+                  </span>
+                </span>
+                <span className="shrink-0 font-bold tabular-nums">
+                  {o.amountCents === 0 ? <span className="text-lime">Free</span> : money(o.amountCents / 100)}
+                </span>
+              </li>
+            ))}
+            <li className="px-1 pt-1 text-[11.5px] text-on-ink">
+              {quote.source === "live"
+                ? "Live carrier rates for your ZIP. You choose the service on the payment page."
+                : quote.note}
+            </li>
+          </ul>
         )}
 
         <dl className="relative mt-5 space-y-2.5 text-[14.5px]">
@@ -186,12 +304,10 @@ export function CartView() {
           <div className="flex justify-between">
             <dt className="text-on-ink">
               Shipping
-              {shippingLabel && shipping > 0 && (
-                <span className="block text-[12px] text-on-ink">{shippingLabel}</span>
-              )}
+              {!quote && <span className="block text-[12px] text-on-ink">Estimate — enter your ZIP for live rates</span>}
             </dt>
             <dd className="font-semibold tabular-nums">
-              {shipping === 0 ? <span className="text-lime">Free</span> : money(shipping)}
+              {shownShipping === 0 ? <span className="text-lime">Free</span> : money(shownShipping)}
             </dd>
           </div>
           <div className="flex justify-between">
@@ -200,7 +316,7 @@ export function CartView() {
           </div>
           <div className="flex justify-between border-t border-white/10 pt-3.5 text-[17px]">
             <dt className="font-bold">Total</dt>
-            <dd className="font-display text-[22px] font-extrabold tabular-nums">{money(total)}</dd>
+            <dd className="font-display text-[22px] font-extrabold tabular-nums">{money(shownTotal)}</dd>
           </div>
         </dl>
 

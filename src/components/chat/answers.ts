@@ -42,8 +42,8 @@ export const ANSWERS: Answer[] = [
     triggers: ["shipping", "postage", "how long", "delivery time", "arrive", "when will", "dispatch time"],
     chip: "Shipping & delivery",
     body: () =>
-      `Shipping is a flat ${money(site.policy.shippingFlatRate)}, and free once your order passes ` +
-      `${money(site.policy.freeShippingThreshold)}. We pack and dispatch within ${site.policy.handlingDays}, ` +
+      `Orders of ${money(site.policy.freeShippingThreshold)} or more ship free. Below that you pay the live ` +
+      `carrier rate — enter your ZIP in the cart to see it before checkout. We pack and dispatch within ${site.policy.handlingDays}, ` +
       `and delivery then takes ${site.policy.deliveryEstimate}. We ship to ${site.policy.shipsTo} only. ` +
       `You get a tracking number by email the moment the label is bought.`,
     link: { href: "/policies/shipping", label: "Full shipping policy" },

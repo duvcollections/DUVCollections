@@ -94,7 +94,7 @@ export default function Returns() {
         Original shipping on a change-of-mind return is not refunded, because we have already paid
         the carrier. If your order shipped free because it was over{" "}
         {money(P.freeShippingThreshold)}, and returning items drops it below that threshold, we
-        deduct the {money(P.shippingFlatRate)} flat rate from the refund.
+        deduct the standard shipping rate that would have applied to the items you keep.
       </p>
 
       <h2>Restocking fee on opened consumables</h2>
