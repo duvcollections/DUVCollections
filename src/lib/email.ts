@@ -409,7 +409,7 @@ export type ContactEmail = {
  * land the message in spam — which is exactly the failure mode where you never
  * find out you missed a sale.
  */
-export async function sendContactEmail(c: ContactEmail): Promise<SendResult> {
+export async function sendContactEmail(c: ContactEmail & { ticket?: string; threadId?: number }): Promise<SendResult> {
   const resend = await client();
   if (!resend) return { ok: false, error: NOT_CONFIGURED };
 
@@ -427,14 +427,99 @@ export async function sendContactEmail(c: ContactEmail): Promise<SendResult> {
       </table>
       <div style="border-left:3px solid ${INK.line};padding:4px 0 4px 16px;font-size:15px;
         line-height:1.7;color:${INK.plum};white-space:pre-wrap">${escapeHtml(c.message)}</div>
+      ${c.threadId ? `<div style="margin:24px 0 8px">${button(`${site.url}/admin/support/${c.threadId}`, "Reply from admin")}</div>` : ""}
       <p style="font-size:13px;color:${INK.muted};line-height:1.7;margin-top:24px">
-        Reply to this email and it goes straight to ${escapeHtml(c.from)}.</p>`,
+        ${c.threadId ? "Replying from admin keeps the conversation in one place and sends it in DUV branding. " : ""}
+        Replying to this email also works — it goes straight to ${escapeHtml(c.from)}.</p>`,
   });
 
   return send(resend, {
     to: site.contact.support,
     replyTo: c.from,
-    subject: `${c.topic}${c.orderRef ? ` — ${c.orderRef}` : ""} — ${c.name}`,
+    subject: `${c.ticket ? `[${c.ticket}] ` : ""}${c.topic}${c.orderRef ? ` — ${c.orderRef}` : ""} — ${c.name}`,
+    html,
+  });
+}
+
+/* ------------------------------------------------------------------ support */
+
+/** Tells the customer their message arrived, with the ticket number to quote. */
+export async function sendSupportAck(o: {
+  to: string;
+  name: string;
+  ticket: string;
+  subject: string;
+  message: string;
+}): Promise<SendResult> {
+  const resend = await client();
+  if (!resend) return { ok: false, error: NOT_CONFIGURED };
+  const first = o.name.split(" ")[0] || "there";
+  const html = shell({
+    eyebrow: `Support · ${o.ticket}`,
+    heading: "We've got your message",
+    body: `
+      <p style="font-size:15px;line-height:1.7;color:${INK.muted};margin:16px 0 0">
+        Hi ${escapeHtml(first)}, thanks for writing in. A real person reads every message and
+        replies within one business day — usually much sooner.</p>
+      <div style="margin:22px 0;padding:16px 18px;background:${INK.shell};border-radius:14px">
+        <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${INK.faint}">
+          You wrote</p>
+        <div style="font-size:14.5px;line-height:1.7;color:${INK.plum};white-space:pre-wrap">${escapeHtml(o.message.slice(0, 1500))}</div>
+      </div>
+      <p style="font-size:13.5px;line-height:1.7;color:${INK.muted}">
+        Need to add something? Just reply to this email — it joins the same conversation.</p>`,
+  });
+  return send(resend, {
+    from: site.contact.supportFrom,
+    to: o.to,
+    replyTo: site.contact.support,
+    subject: `[${o.ticket}] ${o.subject}`,
+    html,
+  });
+}
+
+/** A reply written in Admin → Support, sent in DUV branding with the history below. */
+export async function sendSupportReply(o: {
+  to: string;
+  name: string;
+  ticket: string;
+  subject: string;
+  reply: string;
+  staffName: string;
+  history: { direction: "in" | "out"; author: string; body: string; createdAt: string }[];
+}): Promise<SendResult> {
+  const resend = await client();
+  if (!resend) return { ok: false, error: NOT_CONFIGURED };
+  const first = o.name.split(" ")[0] || "there";
+  const earlier = o.history
+    .slice(-4)
+    .reverse()
+    .map(
+      (m) => `<div style="border-left:3px solid ${m.direction === "in" ? INK.line : INK.link};padding:2px 0 2px 14px;margin:0 0 14px">
+        <p style="margin:0 0 4px;font-size:12px;color:${INK.faint}">${m.direction === "in" ? "You" : escapeHtml(site.name)} · ${escapeHtml(m.createdAt.slice(0, 16).replace("T", " "))} UTC</p>
+        <div style="font-size:13.5px;line-height:1.65;color:${INK.muted};white-space:pre-wrap">${escapeHtml(m.body.slice(0, 1200))}</div>
+      </div>`,
+    )
+    .join("");
+  const html = shell({
+    eyebrow: `Support · ${o.ticket}`,
+    heading: `Re: ${o.subject}`,
+    body: `
+      <p style="font-size:15px;line-height:1.7;color:${INK.plum};margin:16px 0 0">Hi ${escapeHtml(first)},</p>
+      <div style="font-size:15px;line-height:1.75;color:${INK.plum};white-space:pre-wrap;margin:12px 0 0">${escapeHtml(o.reply)}</div>
+      <p style="font-size:15px;line-height:1.7;color:${INK.plum};margin:18px 0 0">— ${escapeHtml(o.staffName)}<br>
+        <span style="color:${INK.muted}">${escapeHtml(site.name)}</span></p>
+      <p style="font-size:13px;line-height:1.7;color:${INK.muted};margin:22px 0">
+        Reply to this email to continue the conversation.</p>
+      ${earlier ? `<div style="border-top:1px solid ${INK.line};padding-top:18px">
+        <p style="margin:0 0 12px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${INK.faint}">Earlier in this conversation</p>
+        ${earlier}</div>` : ""}`,
+  });
+  return send(resend, {
+    from: site.contact.supportFrom,
+    to: o.to,
+    replyTo: site.contact.support,
+    subject: `Re: [${o.ticket}] ${o.subject}`,
     html,
   });
 }
@@ -548,11 +633,11 @@ export async function sendRefundEmail(o: RefundEmail): Promise<SendResult> {
 
 async function send(
   resend: Resend,
-  msg: { to: string; subject: string; html: string; replyTo?: string },
+  msg: { to: string; subject: string; html: string; replyTo?: string; from?: string },
 ): Promise<SendResult> {
   try {
     const { error } = await resend.emails.send({
-      from: `${site.name} <${site.contact.orders}>`,
+      from: `${site.name} <${msg.from ?? site.contact.orders}>`,
       replyTo: msg.replyTo ?? site.contact.support,
       to: msg.to,
       subject: msg.subject,

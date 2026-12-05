@@ -15,6 +15,7 @@ export const NAV_GROUPS: { title: string | null; items: Item[] }[] = [
       { href: "/admin/orders", label: "Orders", icon: "bag" },
       { href: "/admin/shipping", label: "Shipping", icon: "truck" },
       { href: "/admin/customers", label: "Customers", icon: "people" },
+      { href: "/admin/support", label: "Support", icon: "chat" },
     ],
   },
   {
@@ -22,6 +23,7 @@ export const NAV_GROUPS: { title: string | null; items: Item[] }[] = [
     items: [
       { href: "/admin/products", label: "Products", icon: "tag" },
       { href: "/admin/discounts", label: "Discounts", icon: "percent" },
+      { href: "/admin/blog", label: "Blog", icon: "pen" },
     ],
   },
   {
@@ -43,6 +45,8 @@ const ICONS = {
   percent: "M19 5 5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
   chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z",
+  chat: "M4 5h16v11H9l-5 4V5Zm4 5h8M8 13h5",
+  pen: "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4",
   sync: "M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5",
 } as const;
 

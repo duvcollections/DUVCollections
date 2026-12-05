@@ -56,6 +56,11 @@ export function ProductForm({ product }: { product?: Product }) {
       product?.costPrice === null || product?.costPrice === undefined
         ? ""
         : String(product.costPrice),
+    compareAtPrice:
+      product?.compareAtPrice === null || product?.compareAtPrice === undefined
+        ? ""
+        : String(product.compareAtPrice),
+    featured: product?.featured ?? false,
   });
 
   // Held apart from the text fields: it is a list, not a string, and merging
@@ -153,6 +158,28 @@ export function ProductForm({ product }: { product?: Product }) {
           <label className="flex items-end gap-2.5 pb-2 text-[13.5px]">
             <input type="checkbox" checked={f.wholesale} onChange={set("wholesale")} className="h-4 w-4 accent-[#7B3FF2]" />
             <span className="text-duv-muted">Wholesale lot (multi-piece pack)</span>
+          </label>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-duv-line bg-white shadow-card p-6">
+        <h2 className="font-display text-lg font-extrabold tracking-tight">Merchandising</h2>
+        <p className="mt-1 text-[13px] text-duv-muted">
+          Put it on sale with a &ldquo;was&rdquo; price, and choose whether it appears in Featured.
+        </p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <Field
+            label="Was price (USD) — for a sale"
+            hint="Shown crossed out next to the price, and lists the product under Sale. Must be higher than the price. Blank = not on sale."
+          >
+            <input value={f.compareAtPrice} onChange={set("compareAtPrice")} inputMode="decimal" placeholder="e.g. 24.99" className={input} />
+          </Field>
+          <label className="flex items-start gap-3 rounded-xl border border-duv-line p-4 text-[13.5px] sm:mt-6">
+            <input type="checkbox" checked={f.featured} onChange={set("featured")} className="mt-0.5 h-4 w-4 accent-[#6246ff]" />
+            <span>
+              <span className="block font-bold">Featured product</span>
+              <span className="text-duv-muted">Shows in the Featured section and on the homepage.</span>
+            </span>
           </label>
         </div>
       </div>

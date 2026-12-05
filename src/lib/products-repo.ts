@@ -44,6 +44,8 @@ const toRow = (p: Product) => ({
   archived: p.archived ? 1 : 0,
   cost_price: p.costPrice ?? null,
   images: JSON.stringify(p.images ?? []),
+  compare_at_price: p.compareAtPrice ?? null,
+  featured: p.featured ? 1 : 0,
 });
 
 const COLS = Object.keys(toRow({} as Product)) as string[];

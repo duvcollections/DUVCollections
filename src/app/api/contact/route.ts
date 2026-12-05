@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sendContactEmail } from "@/lib/email";
+import { sendContactEmail, sendSupportAck } from "@/lib/email";
+import { createThread, ticketRef } from "@/lib/support";
 import { CONTACT_TOPICS } from "@/lib/contact-topics";
 
 /**
@@ -118,15 +119,39 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // Saved first: once it is in the admin Support inbox, a mail failure can no
+  // longer lose the message.
+  let thread = null;
+  try {
+    thread = await createThread({
+      email,
+      name: safeName,
+      subject: `${topic}${orderRef ? ` — ${orderRef}` : ""}`,
+      topic,
+      orderRef: orderRef || null,
+      body: message,
+    });
+  } catch (err) {
+    console.error("[contact] could not save thread:", err);
+  }
+  const ticket = thread ? ticketRef(thread) : undefined;
+
   const sent = await sendContactEmail({
     name: safeName,
     from: email,
     topic,
     orderRef: orderRef || null,
     message,
+    ticket,
+    threadId: thread?.id,
   });
 
-  if (!sent.ok) {
+  if (thread) {
+    const ack = await sendSupportAck({ to: email, name: safeName, ticket: ticket!, subject: thread.subject, message });
+    if (!ack.ok) console.error(`[contact] acknowledgement failed: ${ack.error}`);
+  }
+
+  if (!sent.ok && !thread) {
     console.error(`[contact] send failed: ${sent.error}`);
     return NextResponse.json(
       { error: "We couldn't send that just now. Please email us directly and we'll reply." },
@@ -134,6 +159,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  console.log(`[contact] ${topic} from ${email}${orderRef ? ` (${orderRef})` : ""}`);
-  return NextResponse.json({ ok: true });
+  if (!sent.ok) console.error(`[contact] inbox email failed (saved as ${ticket}): ${sent.error}`);
+  console.log(`[contact] ${ticket ?? "unsaved"} ${topic} from ${email}${orderRef ? ` (${orderRef})` : ""}`);
+  return NextResponse.json({ ok: true, ticket });
 }

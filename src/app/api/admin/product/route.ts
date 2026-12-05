@@ -117,6 +117,17 @@ export async function POST(req: NextRequest) {
         productImages.push(checked.url);
       }
 
+      // Sale: the "was" price. Blank clears it. It must be above the price,
+      // otherwise a strikethrough would advertise a discount that isn't one.
+      const compareRaw = String(f.compareAtPrice ?? "").trim();
+      const compareAtPrice = compareRaw === "" ? null : Math.round(Number(compareRaw) * 100) / 100;
+      if (compareAtPrice !== null && (!Number.isFinite(compareAtPrice) || compareAtPrice <= price)) {
+        return NextResponse.json(
+          { error: "The 'was' price must be higher than the price, or blank for no sale." },
+          { status: 400 },
+        );
+      }
+
       const stockRaw = String(f.stock ?? "").trim();
       const stock = stockRaw === "" ? null : Number(stockRaw);
       if (stock !== null && (!Number.isInteger(stock) || stock < 0)) {
@@ -167,6 +178,8 @@ export async function POST(req: NextRequest) {
         archived: false,
         costPrice,
         images: productImages,
+        compareAtPrice,
+        featured: Boolean(f.featured),
       };
 
       await upsertProduct(product, actor);

@@ -14,7 +14,8 @@ const POLICIES = [
 const COMPANY = [
   { href: "/about", label: "About DUV" },
   { href: "/custom-printing", label: "Custom Printing" },
-  { href: "/contact", label: "Contact Us" },
+  { href: "/blog", label: "Blog" },
+  { href: "/support", label: "Support" },
   { href: "/faq", label: "FAQ" },
   { href: "/orders", label: "Track your order" },
 ];
@@ -34,7 +35,7 @@ export async function Footer() {
             Got a question? <span className="text-spectrum">Ask a human.</span>
           </h2>
           <div className="flex flex-wrap gap-3">
-            <Link href="/contact" className="btn btn-lime">Contact us</Link>
+            <Link href="/support" className="btn btn-lime">Get support</Link>
             <a href={`mailto:${site.contact.support}`} className="btn btn-ghost-ink">{site.contact.support}</a>
           </div>
         </div>

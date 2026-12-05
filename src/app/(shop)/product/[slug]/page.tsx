@@ -7,7 +7,7 @@ import { AddToCart } from "@/components/AddToCart";
 import { ProductGrid } from "@/components/ProductCard";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TrackView } from "@/components/TrackView";
-import { bySlug, getCategory, related, subcategoryLabels, availability } from "@/lib/catalog";
+import { bySlug, getCategory, related, subcategoryLabels, availability, onSale, percentOff } from "@/lib/catalog";
 import { site, money } from "@/lib/site";
 import { quoteShipping } from "@/lib/shipping-rates";
 
@@ -184,9 +184,20 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           </h1>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <span className="font-display text-[44px] font-extrabold leading-none tracking-[-0.04em] tabular-nums text-ink">
+            <span className={`font-display text-[44px] font-extrabold leading-none tracking-[-0.04em] tabular-nums ${onSale(p) ? "text-flame-ink" : "text-ink"}`}>
               {money(p.price)}
             </span>
+            {onSale(p) && (
+              <>
+                <s className="text-[20px] font-semibold tabular-nums text-duv-faint-ink">
+                  <span className="sr-only">was </span>
+                  {money(p.compareAtPrice as number)}
+                </s>
+                <span className="rounded-full bg-flame px-3 py-1.5 text-[12.5px] font-extrabold text-white">
+                  Save {money((p.compareAtPrice as number) - p.price)} ({percentOff(p)}%)
+                </span>
+              </>
+            )}
             {avail === "out-of-stock" ? (
               <span className="rounded-full bg-mist px-3 py-1.5 text-[12.5px] font-bold text-duv-muted">
                 Out of stock

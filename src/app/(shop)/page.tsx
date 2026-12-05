@@ -63,7 +63,11 @@ function pick(all: Product[], skus: string[], n: number, minPhotos = 1): Product
 export default async function Home() {
   const products = await getProducts();
 
-  const trending = pick(products, TRENDING, 8);
+  // Products ticked "Featured" in admin take over this rail; until there are
+  // enough of them, it falls back to the hand-picked trending list.
+  const featured = products.filter((p) => p.featured);
+  const useFeatured = featured.length >= 4;
+  const trending = useFeatured ? featured.slice(0, 8) : pick(products, TRENDING, 8);
   const heroProducts = pick(products, HERO, 3);
   const heroPhotos = heroProducts.map((p) => {
     const ph = photoUrls(p.sku, p.images);
@@ -288,13 +292,13 @@ export default async function Home() {
           header={
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-iris">Trending now</p>
+                <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-iris">{useFeatured ? "Featured" : "Trending now"}</p>
                 <h2 className="mt-3 font-display text-[clamp(2.2rem,5vw,3.75rem)] font-extrabold leading-none tracking-[-0.04em] text-ink">
-                  What everyone&apos;s adding to cart
+                  {useFeatured ? "Hand-picked for you" : <>What everyone&apos;s adding to cart</>}
                 </h2>
               </div>
-              <Link href="/shop" className="text-[15px] font-bold text-ink underline decoration-flame decoration-[3px] underline-offset-[6px] hover:text-iris">
-                View all {products.length}
+              <Link href={useFeatured ? "/featured" : "/shop"} className="text-[15px] font-bold text-ink underline decoration-flame decoration-[3px] underline-offset-[6px] hover:text-iris">
+                {useFeatured ? `See all ${featured.length} featured` : `View all ${products.length}`}
               </Link>
             </div>
           }

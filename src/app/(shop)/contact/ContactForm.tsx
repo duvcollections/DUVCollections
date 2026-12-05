@@ -48,6 +48,7 @@ export function ContactForm() {
   });
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [ticket, setTicket] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -70,9 +71,12 @@ export function ContactForm() {
           startedAt: startedAt.current,
         }),
       });
-      const d = (await res.json()) as { ok?: boolean; error?: string };
+      const d = (await res.json()) as { ok?: boolean; error?: string; ticket?: string };
       if (!res.ok || !d.ok) setError(d.error ?? `Couldn't send (${res.status}).`);
-      else setSent(true);
+      else {
+        setTicket(d.ticket ?? null);
+        setSent(true);
+      }
     } catch {
       setError("We couldn't reach the server. Check your connection, or email us directly.");
     }
@@ -85,6 +89,11 @@ export function ContactForm() {
         <h2 className="font-display text-[26px] font-extrabold tracking-[-0.03em] text-ink">
           Message sent
         </h2>
+        {ticket && (
+          <p className="mt-2 text-[14.5px] font-bold text-ink">
+            Your ticket number is <span className="font-mono">{ticket}</span> — we&rsquo;ve emailed you a copy.
+          </p>
+        )}
         <p className="mt-2 text-[14.5px] leading-relaxed text-ink/85">
           It landed in the inbox a person actually reads. We reply{" "}
           {site.contact.responseTime} — check your spam folder if you don&rsquo;t hear back,

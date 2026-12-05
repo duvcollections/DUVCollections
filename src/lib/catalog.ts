@@ -52,7 +52,22 @@ export type Product = {
    * point the storefront stops drawing an illustration and shows the product.
    */
   images?: string[];
+
+  /** The "was" price. On sale when set and above `price`. Never set it by guesswork. */
+  compareAtPrice?: number | null;
+  /** Shown in the Featured section and on the homepage. */
+  featured?: boolean;
 };
+
+/** True when a product has a genuine, higher "was" price. */
+export function onSale(p: Pick<Product, "price" | "compareAtPrice">): boolean {
+  return typeof p.compareAtPrice === "number" && p.compareAtPrice > p.price;
+}
+
+/** Whole-number percent off, for badges. */
+export function percentOff(p: Pick<Product, "price" | "compareAtPrice">): number {
+  return onSale(p) ? Math.round((1 - p.price / (p.compareAtPrice as number)) * 100) : 0;
+}
 
 export type Availability = "in-stock" | "low-stock" | "out-of-stock";
 
@@ -110,6 +125,9 @@ function fromRow(r: Row): Product {
     costPrice:
       r.cost_price === null || r.cost_price === undefined ? null : Number(r.cost_price),
     images: j<string[]>(r.images, []),
+    compareAtPrice:
+      r.compare_at_price === null || r.compare_at_price === undefined ? null : Number(r.compare_at_price),
+    featured: Boolean(Number(r.featured ?? 0)),
   };
 }
 

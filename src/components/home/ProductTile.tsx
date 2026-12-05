@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Tilt } from "./Tilt";
 import { AddToCart } from "@/components/AddToCart";
 import { ProductImage, photoUrls } from "@/components/ProductImage";
-import { availability, subcategoryLabels, type Product } from "@/lib/catalog";
+import { availability, onSale, percentOff, subcategoryLabels, type Product } from "@/lib/catalog";
 import { money } from "@/lib/site";
 
 /**
@@ -55,6 +55,11 @@ export function ProductTile({ p, className = "" }: { p: Product; className?: str
           <span className="pop absolute left-2.5 top-2.5 rounded-full bg-ink px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-white sm:left-3 sm:top-3 sm:px-3 sm:text-[11px]">
             {subcategoryLabels[p.subcategory] ?? p.subcategory}
           </span>
+          {onSale(p) && (
+            <span className="pop absolute right-2.5 top-2.5 rounded-full bg-flame px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-white sm:right-3 sm:top-3 sm:px-3 sm:text-[11px]">
+              −{percentOff(p)}%
+            </span>
+          )}
           {p.wholesale && (
             <span className="pop absolute bottom-2.5 left-2.5 rounded-full bg-lime px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-ink sm:bottom-3 sm:left-3 sm:px-3 sm:text-[11px]">
               Wholesale lot
@@ -69,8 +74,16 @@ export function ProductTile({ p, className = "" }: { p: Product; className?: str
             </Link>
           </h3>
           <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
-            <span className="font-display text-[18px] font-extrabold tracking-[-0.02em] tabular-nums text-ink sm:text-[22px]">
-              {money(p.price)}
+            <span className="flex items-baseline gap-2">
+              <span className={`font-display text-[18px] font-extrabold tracking-[-0.02em] tabular-nums sm:text-[22px] ${onSale(p) ? "text-flame-ink" : "text-ink"}`}>
+                {money(p.price)}
+              </span>
+              {onSale(p) && (
+                <s className="text-[12.5px] font-semibold tabular-nums text-duv-faint-ink sm:text-[13.5px]">
+                  <span className="sr-only">was </span>
+                  {money(p.compareAtPrice as number)}
+                </s>
+              )}
             </span>
             <span
               className={`text-[11.5px] font-semibold sm:text-[12px] ${

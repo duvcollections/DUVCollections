@@ -2,7 +2,9 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { CartProvider } from "@/lib/cart";
-import { getProducts, visibleCategories } from "@/lib/catalog";
+import { getProducts, visibleCategories, subcategoryLabels, onSale } from "@/lib/catalog";
+import { publishedPosts } from "@/lib/blog";
+import type { Menu } from "@/components/Header";
 import { site } from "@/lib/site";
 import { Analytics } from "@/components/Analytics";
 import { photoUrls } from "@/components/ProductImage";
@@ -45,13 +47,30 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   // Only the fields the cart needs — the full catalogue never ships to the browser.
   // Only categories that actually contain something get a nav link — see
   // visibleCategories. A shopper should never click through to an empty shelf.
-  const nav = [
-    ...(await visibleCategories()).map((c) => ({ href: `/shop/${c.id}`, label: c.name })),
-    { href: "/custom-printing", label: "Custom Printing" },
-    { href: "/about", label: "About" },
-  ];
+  const products = await getProducts();
+  const [cats, posts] = await Promise.all([visibleCategories(), publishedPosts(1)]);
+  const menu: Menu = {
+    categories: cats.map((c) => {
+      const inCat = products.filter((p) => p.category === c.id);
+      const subs = new Map<string, number>();
+      for (const p of inCat) subs.set(p.subcategory, (subs.get(p.subcategory) ?? 0) + 1);
+      return {
+        id: c.id,
+        name: c.name,
+        blurb: c.blurb,
+        href: `/shop/${c.id}`,
+        count: inCat.length,
+        subs: [...subs.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .map(([id, n]) => ({ label: subcategoryLabels[id] ?? id, href: `/shop/${c.id}?sub=${id}`, count: n })),
+      };
+    }),
+    saleCount: products.filter(onSale).length,
+    featuredCount: products.filter((p) => p.featured).length,
+    hasBlog: posts.length > 0,
+  };
 
-  const catalog = (await getProducts()).map((p) => ({
+  const catalog = products.map((p) => ({
     sku: p.sku,
     slug: p.slug,
     title: p.title,
@@ -74,7 +93,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         Skip to content
       </a>
       <CartProvider catalog={catalog}>
-        <Header nav={nav} />
+        <Header menu={menu} />
         <main id="main">{children}</main>
         <Footer />
         <ChatWidget />

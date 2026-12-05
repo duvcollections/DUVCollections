@@ -21,6 +21,8 @@ export const site = {
     sales: "sales@duvcollections.com",
     /** Sender for every customer email (receipts, shipping, refunds). Replies go to support. */
     orders: "orders@duvcollections.com",
+    /** Sender for replies written in Admin → Support. Customer replies go to `support`. */
+    supportFrom: "support@duvcollections.com",
     support: "info@duvcollections.com",
     admin: "tony@duvcollections.com",
     hours: "Monday to Friday, 9am – 5pm Central",
