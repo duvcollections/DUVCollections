@@ -415,6 +415,107 @@ async function ebayFeedback(token: string): Promise<Feedback[]> {
 const decodeXml = (s: string) =>
   s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 
+async function trading(token: string, call: string, body: string): Promise<string> {
+  const res = await fetch("https://api.ebay.com/ws/api.dll", {
+    method: "POST",
+    headers: {
+      "X-EBAY-API-CALL-NAME": call,
+      "X-EBAY-API-SITEID": "0",
+      "X-EBAY-API-COMPATIBILITY-LEVEL": "1193",
+      "X-EBAY-API-IAF-TOKEN": token,
+      "content-type": "text/xml",
+    },
+    body: `<?xml version="1.0" encoding="utf-8"?><${call}Request xmlns="urn:ebay:apis:eBLBaseComponents">${body}</${call}Request>`,
+  });
+  return res.text();
+}
+
+const normTitle = (t: string) => decodeXml(t).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Current listing eBay title (normalised) → our SKU. */
+async function currentTitleMap(token: string): Promise<Map<string, string>> {
+  const db = await getDb();
+  const out = new Map<string, string>();
+  if (!db) return out;
+  const { results } = await db
+    .prepare("SELECT sku, ebay_item_id FROM products WHERE ebay_item_id IS NOT NULL AND ebay_item_id != ''")
+    .all<{ sku: string; ebay_item_id: string }>();
+  const skuByItem = new Map(results.map((r) => [r.ebay_item_id, r.sku]));
+  const dup = new Set<string>();
+  for (let page = 1; page <= 20; page++) {
+    const text = await trading(
+      token,
+      "GetMyeBaySelling",
+      `<ActiveList><Include>true</Include><Pagination><EntriesPerPage>200</EntriesPerPage><PageNumber>${page}</PageNumber></Pagination></ActiveList>`,
+    );
+    const active = /<ActiveList>([\s\S]*?)<\/ActiveList>/.exec(text)?.[1] ?? "";
+    for (const item of active.split("<Item>").slice(1)) {
+      const id = /<ItemID>(\d+)<\/ItemID>/.exec(item)?.[1];
+      const title = /<Title>([\s\S]*?)<\/Title>/.exec(item)?.[1];
+      const sku = id ? skuByItem.get(id) : undefined;
+      if (!title || !sku) continue;
+      const k = normTitle(title);
+      if (out.has(k) && out.get(k) !== sku) dup.add(k);
+      out.set(k, sku);
+    }
+    const pages = Number(/<TotalNumberOfPages>(\d+)<\/TotalNumberOfPages>/.exec(active)?.[1] ?? 1);
+    if (page >= pages) break;
+  }
+  for (const k of dup) out.delete(k); // two products share a title: not confident
+  return out;
+}
+
+/**
+ * Work out which product an older eBay listing was for: same SKU, or exactly
+ * the same eBay title as a current listing. Looked up once and remembered.
+ */
+async function resolveOldItems(token: string, itemIds: string[]): Promise<Map<string, string>> {
+  const db = await getDb();
+  const out = new Map<string, string>();
+  if (!db || itemIds.length === 0) return out;
+  const known = new Map<string, string | null>();
+  for (let i = 0; i < itemIds.length; i += 90) {
+    const chunk = itemIds.slice(i, i + 90);
+    const { results } = await db
+      .prepare(`SELECT item_id, sku FROM ebay_item_alias WHERE item_id IN (${chunk.map(() => "?").join(",")})`)
+      .bind(...chunk)
+      .all<{ item_id: string; sku: string | null }>();
+    for (const r of results) known.set(r.item_id, r.sku);
+  }
+  const todo = itemIds.filter((id) => !known.has(id));
+  if (todo.length) {
+    const { results: prods } = await db.prepare("SELECT sku FROM products").all<{ sku: string }>();
+    const skus = new Set(prods.map((p) => p.sku.toUpperCase()));
+    const titles = await currentTitleMap(token);
+    for (let i = 0; i < todo.length; i += 8) {
+      await Promise.all(
+        todo.slice(i, i + 8).map(async (id) => {
+          const text = await trading(token, "GetItem", `<ItemID>${id}</ItemID><DetailLevel>ItemReturnSummary</DetailLevel>`).catch(() => "");
+          const ok = /<Ack>(Success|Warning)<\/Ack>/.test(text);
+          const title = /<Title>([\s\S]*?)<\/Title>/.exec(text)?.[1] ?? "";
+          const ebaySku = (/<SKU>([\s\S]*?)<\/SKU>/.exec(text)?.[1] ?? "").trim().toUpperCase();
+          let sku: string | null = null;
+          let how = ok ? "none" : "unavailable";
+          if (ebaySku && skus.has(ebaySku)) {
+            sku = prods.find((p) => p.sku.toUpperCase() === ebaySku)!.sku;
+            how = "sku";
+          } else if (title && titles.has(normTitle(title))) {
+            sku = titles.get(normTitle(title))!;
+            how = "title";
+          }
+          await db
+            .prepare("INSERT OR REPLACE INTO ebay_item_alias (item_id, sku, title, how) VALUES (?, ?, ?, ?)")
+            .bind(id, sku, decodeXml(title).slice(0, 200), how)
+            .run();
+          known.set(id, sku);
+        }),
+      );
+    }
+  }
+  for (const [id, sku] of known) if (sku) out.set(id, sku);
+  return out;
+}
+
 /** eBay usernames are shown masked, the way eBay itself shows them: "j***n". */
 const maskUser = (u: string) => (u.length <= 2 ? `${u[0] ?? "e"}***` : `${u[0]}***${u[u.length - 1]}`);
 
@@ -441,6 +542,11 @@ export async function importEbayFeedback(dryRun = false): Promise<{
     .prepare("SELECT sku, title, ebay_item_id FROM products WHERE ebay_item_id IS NOT NULL AND ebay_item_id != ''")
     .all<{ sku: string; title: string; ebay_item_id: string }>();
   const byItem = new Map(results.map((r) => [r.ebay_item_id, r]));
+  // Feedback on older listings of the same product (relists, ended listings).
+  const titleBySku = new Map(results.map((r) => [r.sku, r.title]));
+  const oldIds = [...new Set(all.map((f) => f.itemId).filter((id) => id && !byItem.has(id)))];
+  const aliases = await resolveOldItems(token, oldIds);
+  for (const [id, sku] of aliases) byItem.set(id, { sku, title: titleBySku.get(sku) ?? sku, ebay_item_id: id });
 
   let skippedAuto = 0, skippedEmpty = 0, unlinked = 0, linked = 0, imported = 0;
   const byType: Record<string, number> = {};
