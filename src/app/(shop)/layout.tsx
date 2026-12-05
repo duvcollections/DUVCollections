@@ -4,6 +4,7 @@ import { ChatWidget } from "@/components/chat/ChatWidget";
 import { CartProvider } from "@/lib/cart";
 import { getProducts, visibleCategories, subcategoryLabels, onSale } from "@/lib/catalog";
 import { publishedPosts } from "@/lib/blog";
+import { publishedHome } from "@/lib/site-content";
 import type { Menu } from "@/components/Header";
 import { site } from "@/lib/site";
 import { Analytics } from "@/components/Analytics";
@@ -48,7 +49,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   // Only categories that actually contain something get a nav link — see
   // visibleCategories. A shopper should never click through to an empty shelf.
   const products = await getProducts();
-  const [cats, posts] = await Promise.all([visibleCategories(), publishedPosts(1)]);
+  const [cats, posts, home] = await Promise.all([visibleCategories(), publishedPosts(1), publishedHome()]);
   const menu: Menu = {
     categories: cats.map((c) => {
       const inCat = products.filter((p) => p.category === c.id);
@@ -93,7 +94,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         Skip to content
       </a>
       <CartProvider catalog={catalog}>
-        <Header menu={menu} />
+        <Header menu={menu} promo={home.promoBar.text} />
         <main id="main">{children}</main>
         <Footer />
         <ChatWidget />

@@ -29,7 +29,7 @@ export type Menu = {
   hasBlog: boolean;
 };
 
-export function Header({ menu }: { menu: Menu }) {
+export function Header({ menu, promo }: { menu: Menu; promo: string }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -96,7 +96,7 @@ export function Header({ menu }: { menu: Menu }) {
       <div className="bg-iris text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-center gap-4 px-4 py-2 text-[12.5px] font-semibold sm:justify-between sm:px-6">
           <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-            <span>Free US shipping on orders ${site.policy.freeShippingThreshold}+</span>
+            <span>{promo}</span>
             <span aria-hidden="true" className="hidden text-lime md:inline">✦</span>
             <span className="hidden md:inline">Ships from Texas</span>
             <span aria-hidden="true" className="hidden text-lime md:inline">✦</span>

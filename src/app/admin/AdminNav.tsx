@@ -23,6 +23,7 @@ export const NAV_GROUPS: { title: string | null; items: Item[] }[] = [
     items: [
       { href: "/admin/products", label: "Products", icon: "tag" },
       { href: "/admin/discounts", label: "Discounts", icon: "percent" },
+      { href: "/admin/homepage", label: "Homepage", icon: "layout" },
       { href: "/admin/blog", label: "Blog", icon: "pen" },
     ],
   },
@@ -46,6 +47,7 @@ const ICONS = {
   chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z",
   chat: "M4 5h16v11H9l-5 4V5Zm4 5h8M8 13h5",
+  layout: "M3 4h18v16H3zM3 9h18M9 9v11",
   pen: "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4",
   sync: "M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5",
 } as const;
