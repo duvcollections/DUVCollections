@@ -490,7 +490,7 @@ async function resolveOldItems(token: string, itemIds: string[]): Promise<Map<st
     for (let i = 0; i < todo.length; i += 8) {
       await Promise.all(
         todo.slice(i, i + 8).map(async (id) => {
-          const text = await trading(token, "GetItem", `<ItemID>${id}</ItemID><DetailLevel>ItemReturnSummary</DetailLevel>`).catch(() => "");
+          const text = await trading(token, "GetItem", `<ItemID>${id}</ItemID><OutputSelector>Item.Title</OutputSelector><OutputSelector>Item.SKU</OutputSelector>`).catch(() => "");
           const ok = /<Ack>(Success|Warning)<\/Ack>/.test(text);
           const title = /<Title>([\s\S]*?)<\/Title>/.exec(text)?.[1] ?? "";
           const ebaySku = (/<SKU>([\s\S]*?)<\/SKU>/.exec(text)?.[1] ?? "").trim().toUpperCase();
