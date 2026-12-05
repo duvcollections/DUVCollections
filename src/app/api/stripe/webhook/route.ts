@@ -1,3 +1,4 @@
+import { queueCartFollowup } from "@/lib/cart-followups";
 import { NextRequest, NextResponse } from "next/server";
 import { stripeClient, cryptoProvider, secret } from "@/lib/stripe";
 import {
@@ -122,7 +123,19 @@ export async function POST(req: NextRequest) {
           recoveryUrl,
         });
         if (!result.ok) console.error(`[cart] reminder failed: ${result.error}`);
-        else console.log(`[cart] reminder sent for ${s.id}`);
+        else {
+          console.log(`[cart] reminder sent for ${s.id}`);
+          // Queue the one follow-up, 24 hours after checkout began. The cron
+          // route sends it only if they still haven't ordered.
+          await queueCartFollowup({
+            sessionId: s.id,
+            email,
+            name: s.customer_details?.name ?? null,
+            restore: recoveryUrl,
+            items,
+            dueAt: (s.created ?? Math.floor(Date.now() / 1000)) + 24 * 3600,
+          });
+        }
       } catch (err) {
         // Same rule as everywhere else here: never let this reach the return
         // below as a non-2xx, or Stripe retries the event for days.

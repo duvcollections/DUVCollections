@@ -3,6 +3,7 @@ import { stripeClient, secret } from "@/lib/stripe";
 import { priceCart } from "@/lib/orders";
 import { site } from "@/lib/site";
 import { isZip, shippingOptions, type ShipOption } from "@/lib/live-shipping";
+import { currentCustomer, listAddresses } from "@/lib/account";
 
 
 /**
@@ -56,11 +57,41 @@ export async function POST(req: NextRequest) {
 
   const origin = req.headers.get("origin") ?? site.url;
 
+  // Signed-in shoppers get their email and default address filled in. Stripe
+  // prefills from a Customer, so we keep one per account email, holding the
+  // default shipping address. Guests check out exactly as before.
+  let customer: string | undefined;
+  try {
+    const email = await currentCustomer();
+    if (email) {
+      const def = (await listAddresses(email)).find((a) => a.isDefault);
+      const shipping = def
+        ? {
+            name: def.name,
+            phone: def.phone || undefined,
+            address: { line1: def.line1, line2: def.line2 || undefined, city: def.city, state: def.state, postal_code: def.zip, country: "US" },
+          }
+        : undefined;
+      const found = (await stripe.customers.list({ email, limit: 1 })).data[0];
+      customer = found
+        ? (await stripe.customers.update(found.id, shipping ? { shipping } : {})).id
+        : (await stripe.customers.create({ email, ...(shipping ? { shipping, name: def!.name } : {}) })).id;
+    }
+  } catch (err) {
+    console.error("[checkout] could not attach account:", err);
+    customer = undefined;
+  }
+
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      // Guest checkout: an email is all we ask for.
-      customer_creation: "if_required",
+      // Guest checkout: an email is all we ask for. Signed-in: their account.
+      ...(customer
+        ? { customer, customer_update: { shipping: "auto" as const, address: "auto" as const, name: "auto" as const } }
+        : { customer_creation: "if_required" as const }),
+      // Unpaid checkouts close after 3 hours. The first "you left something"
+      // reminder goes then; the second at 24 hours (see the cron route).
+      expires_at: Math.floor(Date.now() / 1000) + 3 * 3600,
       line_items: priced.lines.map((l) => ({
         quantity: l.qty,
         price_data: {

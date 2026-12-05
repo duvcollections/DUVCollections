@@ -1,3 +1,4 @@
+import { parseBody, type Inline } from "@/lib/blog";
 import { Resend } from "resend";
 import { secret } from "@/lib/stripe";
 import { site, money } from "@/lib/site";
@@ -52,6 +53,8 @@ function shell(opts: {
   preheader?: string;
   /** Internal mail skips the shop footer — it isn't marketing to yourself. */
   internal?: boolean;
+  /** Replaces the "you placed an order" footer line, for mail that isn't about an order. Trusted HTML. */
+  footer?: string;
 }): string {
   const preheader = opts.preheader
     ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;
@@ -125,7 +128,9 @@ ${preheader}
           <tr><td style="padding:28px 32px 32px">
             <p style="font-size:11.5px;color:${INK.faint};margin:0;line-height:1.7">
               ${
-                opts.internal
+                opts.footer
+                  ? opts.footer
+                  : opts.internal
                   ? `Sent to you by your own shop because a payment cleared. ` +
                     `${escapeHtml(site.name)} admin notification.`
                   : `${escapeHtml(site.legalName)} · ${escapeHtml(site.contact.support)}<br>` +
@@ -444,6 +449,104 @@ export async function sendContactEmail(c: ContactEmail & { ticket?: string; thre
   });
 }
 
+/* --------------------------------------------------------------- newsletter */
+
+/** Markdown-lite (same rules as the blog) → email-safe HTML. */
+function mdToEmail(md: string): string {
+  const inline = (parts: Inline[]) =>
+    parts
+      .map((x) =>
+        x.t === "bold"
+          ? `<strong style="color:${INK.plum}">${escapeHtml(x.v)}</strong>`
+          : x.t === "link"
+            ? `<a href="${escapeHtml(x.href?.startsWith("/") ? site.url + x.href : x.href ?? "#")}" style="color:${INK.link};font-weight:700">${escapeHtml(x.v)}</a>`
+            : escapeHtml(x.v),
+      )
+      .join("");
+  return parseBody(md)
+    .map((b) => {
+      if (b.k === "h2") return `<h2 style="font-size:21px;line-height:1.25;color:${INK.plum};margin:26px 0 8px">${inline(b.parts)}</h2>`;
+      if (b.k === "h3") return `<h3 style="font-size:17px;color:${INK.plum};margin:20px 0 6px">${inline(b.parts)}</h3>`;
+      if (b.k === "ul" || b.k === "ol") {
+        const tag = b.k;
+        return `<${tag} style="font-size:15px;line-height:1.7;color:${INK.muted};padding-left:22px;margin:12px 0">${b.items
+          .map((it) => `<li style="margin:4px 0">${inline(it)}</li>`)
+          .join("")}</${tag}>`;
+      }
+      return "parts" in b ? `<p style="font-size:15.5px;line-height:1.75;color:${INK.muted};margin:14px 0">${inline(b.parts)}</p>` : "";
+    })
+    .join("");
+}
+
+function marketingFooter(unsubUrl: string): string {
+  const a = site.privateContact.address;
+  return `${escapeHtml(site.legalName)}, ${escapeHtml(a.line1)}, ${escapeHtml(a.city)}, ${escapeHtml(a.state)} ${escapeHtml(a.postalCode)}<br>
+    You're getting this because you signed up for ${escapeHtml(site.name)} emails.
+    <a href="${unsubUrl}" style="color:${INK.faint};text-decoration:underline">Unsubscribe</a> — one click, no questions.`;
+}
+
+const unsubHeaders = (unsubUrl: string) => ({
+  "List-Unsubscribe": `<${unsubUrl}>`,
+  "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+});
+
+export async function sendNewsletterWelcome(o: { to: string; token: string }): Promise<SendResult> {
+  const resend = await client();
+  if (!resend) return { ok: false, error: NOT_CONFIGURED };
+  const unsub = `${site.url}/unsubscribe?t=${o.token}`;
+  const html = shell({
+    eyebrow: "You're in",
+    heading: "Welcome to the DUV list",
+    footer: marketingFooter(unsub),
+    body: `
+      <p style="font-size:15.5px;line-height:1.75;color:${INK.muted};margin:16px 0">
+        Thanks for joining. Expect new arrivals, restocks, the occasional deal and practical guides —
+        a few emails a month at most, never your address sold or shared.</p>
+      <div style="margin:22px 0 8px">${button(`${site.url}/shop`, "See what's new")}</div>`,
+  });
+  return send(resend, { to: o.to, subject: `Welcome to ${site.name}`, html, headers: unsubHeaders(unsub) });
+}
+
+export async function sendCampaignEmail(o: {
+  to: string;
+  token: string;
+  subject: string;
+  preheader: string;
+  body: string;
+}): Promise<SendResult> {
+  const resend = await client();
+  if (!resend) return { ok: false, error: NOT_CONFIGURED };
+  const unsub = `${site.url}/unsubscribe?t=${o.token}`;
+  const html = shell({
+    eyebrow: site.name,
+    heading: o.subject,
+    preheader: o.preheader || undefined,
+    footer: marketingFooter(unsub),
+    body: mdToEmail(o.body),
+  });
+  return send(resend, { to: o.to, subject: o.subject, html, headers: unsubHeaders(unsub) });
+}
+
+/* ------------------------------------------------------------- account code */
+
+export async function sendLoginCode(o: { to: string; code: string }): Promise<SendResult> {
+  const resend = await client();
+  if (!resend) return { ok: false, error: NOT_CONFIGURED };
+  const html = shell({
+    footer: `${escapeHtml(site.legalName)} · ${escapeHtml(site.contact.support)}<br>You asked to sign in at duvcollections.com.`,
+    eyebrow: "Your account",
+    heading: "Your sign-in code",
+    body: `
+      <p style="font-size:15px;line-height:1.7;color:${INK.muted};margin:16px 0 0">
+        Enter this code on ${escapeHtml(site.url.replace("https://", ""))} to see your orders and saved addresses.</p>
+      <p style="font-family:ui-monospace,Menlo,monospace;font-size:34px;font-weight:800;letter-spacing:.3em;
+        color:${INK.plum};margin:22px 0;padding:18px 0;text-align:center;background:${INK.shell};border-radius:16px">${escapeHtml(o.code)}</p>
+      <p style="font-size:13px;line-height:1.7;color:${INK.faint}">
+        It works once and expires in 10 minutes. Didn't ask for it? Ignore this email — nobody can sign in without the code.</p>`,
+  });
+  return send(resend, { to: o.to, subject: `${o.code} is your ${site.name} sign-in code`, html });
+}
+
 /* ------------------------------------------------------------ back in stock */
 
 export async function sendBackInStockEmail(o: {
@@ -456,6 +559,7 @@ export async function sendBackInStockEmail(o: {
   const resend = await client();
   if (!resend) return { ok: false, error: NOT_CONFIGURED };
   const html = shell({
+    footer: `${escapeHtml(site.legalName)} · ${escapeHtml(site.contact.support)}<br>You asked to be told when this product was back in stock.`,
     eyebrow: "Back in stock",
     heading: "It's back — grab it before it goes again",
     body: `
@@ -483,6 +587,7 @@ export async function sendSupportAck(o: {
   if (!resend) return { ok: false, error: NOT_CONFIGURED };
   const first = o.name.split(" ")[0] || "there";
   const html = shell({
+    footer: `${escapeHtml(site.legalName)} · ${escapeHtml(site.contact.support)}<br>You contacted us through duvcollections.com.`,
     eyebrow: `Support · ${o.ticket}`,
     heading: "We've got your message",
     body: `
@@ -530,6 +635,7 @@ export async function sendSupportReply(o: {
     )
     .join("");
   const html = shell({
+    footer: `${escapeHtml(site.legalName)} · ${escapeHtml(site.contact.support)}<br>A reply to your message to DUV Collections support.`,
     eyebrow: `Support · ${o.ticket}`,
     heading: `Re: ${o.subject}`,
     body: `
@@ -661,7 +767,7 @@ export async function sendRefundEmail(o: RefundEmail): Promise<SendResult> {
 
 async function send(
   resend: Resend,
-  msg: { to: string; subject: string; html: string; replyTo?: string; from?: string },
+  msg: { to: string; subject: string; html: string; replyTo?: string; from?: string; headers?: Record<string, string> },
 ): Promise<SendResult> {
   try {
     const { error } = await resend.emails.send({
@@ -670,6 +776,7 @@ async function send(
       to: msg.to,
       subject: msg.subject,
       html: msg.html,
+      ...(msg.headers ? { headers: msg.headers } : {}),
     });
     if (error) return { ok: false, error: error.message };
     return { ok: true };
@@ -702,6 +809,8 @@ export type AbandonedCartEmail = {
   name: string | null;
   items: { title: string; qty: number }[];
   recoveryUrl: string;
+  /** The 24-hour follow-up. There is never a third. */
+  second?: boolean;
 };
 
 /**
@@ -739,7 +848,7 @@ export async function sendAbandonedCartEmail(o: AbandonedCartEmail): Promise<Sen
       <p style="font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:${INK.pink};margin:0">
         ${escapeHtml(site.name)}</p>
       <h1 style="font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:14px 0 0">
-        You left something behind</h1>
+        ${o.second ? "Still thinking it over?" : "You left something behind"}</h1>
       <p style="font-size:16px;line-height:1.6;color:${INK.muted}">
         ${o.name ? `Hi ${escapeHtml(o.name.split(" ")[0])}, y` : "Y"}our cart is still here.
         Nothing has been charged, and we've held it for you.</p>
@@ -751,12 +860,16 @@ export async function sendAbandonedCartEmail(o: AbandonedCartEmail): Promise<Sen
       <p style="font-size:11px;color:${INK.faint};margin-top:32px;line-height:1.6">
         ${escapeHtml(site.legalName)}, ${escapeHtml(address.line1)},
         ${escapeHtml(address.city)}, ${escapeHtml(address.state)} ${escapeHtml(address.postalCode)}<br>
-        You're receiving this one-off reminder because you entered your email at our checkout
-        and didn't finish. We won't email you about this cart again.
+        You're receiving this because you entered your email at our checkout and didn't finish.
+        ${o.second ? "This is the last reminder we'll send about this cart." : "We'll send at most one more reminder about this cart."}
         To hear nothing further, reply with "unsubscribe" and we'll remove you.</p>
     </div></body></html>`;
 
-  return send(resend, { to: o.to, subject: "You left something in your cart", html });
+  return send(resend, {
+    to: o.to,
+    subject: o.second ? "Your cart is still waiting" : "You left something in your cart",
+    html,
+  });
 }
 
 /* ------------------------------------------------------------- new order (internal) */

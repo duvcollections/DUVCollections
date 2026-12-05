@@ -176,6 +176,20 @@ export async function listOrders(limit = 50): Promise<Order[]> {
     .sort((a, b) => b.created - a.created);
 }
 
+/** Paid orders placed with this email address, newest first. For customer accounts. */
+export async function listOrdersForEmail(email: string, limit = 50): Promise<Order[]> {
+  const stripe = stripeClient(await secret("STRIPE_SECRET_KEY"));
+  const res = await stripe.checkout.sessions.list({
+    limit,
+    customer_details: { email },
+    expand: ["data.line_items", "data.payment_intent.latest_charge"],
+  });
+  return res.data
+    .filter((s) => s.payment_status === "paid")
+    .map(toOrder)
+    .sort((a, b) => b.created - a.created);
+}
+
 export async function getOrder(id: string): Promise<Order | null> {
   const stripe = stripeClient(await secret("STRIPE_SECRET_KEY"));
   try {

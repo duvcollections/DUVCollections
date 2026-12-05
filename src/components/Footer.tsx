@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NewsletterForm } from "@/components/NewsletterForm";
 import { Logo } from "@/components/Mark";
 import { site } from "@/lib/site";
 import { visibleCategories } from "@/lib/catalog";
@@ -14,6 +15,7 @@ const POLICIES = [
 const COMPANY = [
   { href: "/about", label: "About DUV" },
   { href: "/custom-printing", label: "Custom Printing" },
+  { href: "/account", label: "Your account" },
   { href: "/blog", label: "Blog" },
   { href: "/support", label: "Support" },
   { href: "/faq", label: "FAQ" },
@@ -52,6 +54,9 @@ export async function Footer() {
               <br />
               A registered US limited liability company
             </p>
+            <div className="mt-6 max-w-sm">
+              <NewsletterForm />
+            </div>
           </div>
 
           <nav aria-labelledby="foot-shop">
