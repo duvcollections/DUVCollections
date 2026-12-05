@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { site } from "@/lib/site";
-import { getProducts, categories } from "@/lib/catalog";
+import { getProducts, visibleCategories } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "About",
@@ -34,16 +34,18 @@ export const dynamic = "force-dynamic";
 
 export default async function About() {
   const products = await getProducts();
+  const cats = await visibleCategories();
   return (
     <>
       <PageHeader
         eyebrow="About us"
-        title="A small US supplier that answers the phone"
+        title="A small US supplier that"
+        accent="answers the phone."
         lede={`${site.legalName} has shipped ${site.external.ebayOrders} orders on eBay at ${site.external.ebayFeedback} feedback. This site is the same stock, the same people, without the marketplace fees in between.`}
       />
 
-      <div className="mx-auto grid max-w-7xl gap-14 px-4 py-14 sm:px-6 lg:grid-cols-[1.4fr_1fr]">
-        <div className="prose-duv">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
+        <div className="prose-duv max-w-none rounded-[28px] bg-white p-6 ring-1 ring-ink/8 sm:p-10">
           <h2>What we actually do</h2>
           <p>
             Two things, and they are more related than they look. We supply the materials that
@@ -72,9 +74,9 @@ export default async function About() {
 
           <h2>How we price</h2>
           <p>
-            The price on the product page is the price of the product. Shipping is a flat{" "}
-            ${site.policy.shippingFlatRate.toFixed(2)}, free over $
-            {site.policy.freeShippingThreshold}. Sales tax is calculated by your address at
+            The price on the product page is the price of the product. Shipping is priced by
+            parcel weight, and free on orders over ${site.policy.freeShippingThreshold} that weigh
+            under 2 lb. Sales tax is calculated by your address at
             checkout. There is no handling fee, no card surcharge, and nothing added at the last
             step. If that sounds like a low bar, count how many stores clear it.
           </p>
@@ -97,22 +99,23 @@ export default async function About() {
           </p>
         </div>
 
-        <aside className="lg:sticky lg:top-28 lg:self-start">
-          <div className="rounded-3xl border border-duv-line bg-white p-7">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.15em] text-duv-faint-ink">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="relative overflow-hidden rounded-[28px] bg-ink p-7 text-white">
+            <div className="aura -right-12 -top-12 h-44 w-44 bg-iris/40" aria-hidden="true" />
+            <h2 className="relative text-[11px] font-bold uppercase tracking-[0.15em] text-lime">
               At a glance
             </h2>
-            <dl className="mt-5 space-y-4">
+            <dl className="relative mt-5 space-y-4">
               {[
                 ["Legal name", site.legalName],
                 ["Products stocked", `${products.length}`],
-                ["Categories", categories.map((c) => c.name).join(", ")],
+                ["Categories", cats.map((c) => c.name).join(", ")],
                 ["Ships to", site.policy.shipsTo],
                 ["Marketplace record", `${site.external.ebayOrders} orders · ${site.external.ebayFeedback}`],
                 ["Support hours", site.contact.hours],
               ].map(([k, v]) => (
                 <div key={k}>
-                  <dt className="text-[12px] font-bold uppercase tracking-wide text-duv-faint-ink">
+                  <dt className="text-[12px] font-bold uppercase tracking-wide text-on-ink">
                     {k}
                   </dt>
                   <dd className="mt-0.5 text-[14.5px] font-semibold leading-snug">{v}</dd>
@@ -121,7 +124,7 @@ export default async function About() {
             </dl>
             <Link
               href="/shop"
-              className="mt-7 block rounded-full bg-duv-plum px-6 py-3.5 text-center text-[14.5px] font-bold text-white hover:bg-duv-violet"
+              className="btn btn-lime relative mt-7 w-full"
             >
               Browse the catalogue
             </Link>

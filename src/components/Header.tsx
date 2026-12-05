@@ -36,14 +36,14 @@ export function Header({ nav }: { nav: NavLink[] }) {
       <div className="bg-iris text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-2 text-center text-[12.5px] font-semibold sm:justify-between">
           <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-            <span>Free US shipping over {money(site.policy.freeShippingThreshold)}</span>
-            <span aria-hidden="true" className="text-lime">✦</span>
-            <span>Flat {money(site.policy.shippingFlatRate)} otherwise</span>
-            <span aria-hidden="true" className="text-lime">✦</span>
-            <span>{site.policy.returnWindowDays}-day returns</span>
+            <span>Free US shipping over {money(site.policy.freeShippingThreshold)} on parcels under 2 lb</span>
+            <span aria-hidden="true" className="hidden text-lime md:inline">✦</span>
+            <span className="hidden md:inline">Ships from Texas</span>
+            <span aria-hidden="true" className="hidden text-lime md:inline">✦</span>
+            <span className="hidden md:inline">{site.policy.returnWindowDays}-day returns</span>
           </p>
           {/* Where people go when they are anxious about a parcel. */}
-          <Link href="/orders" className="font-bold text-lime underline decoration-2 underline-offset-4 hover:text-white">
+          <Link href="/orders" className="hidden font-bold text-lime underline decoration-2 underline-offset-4 hover:text-white sm:inline">
             Track your order
           </Link>
         </div>

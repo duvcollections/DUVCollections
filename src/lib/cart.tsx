@@ -17,6 +17,8 @@ export type CartProduct = {
   art: string;
   /** Shipping weight in ounces — the cart prices parcels by weight. */
   shipWeightOz: number;
+  /** First product photo, if there is one. Just one: this ships to the browser. */
+  image?: string;
 };
 
 type CartState = {

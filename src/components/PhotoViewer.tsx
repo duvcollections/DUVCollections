@@ -1,7 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
+import { hasWebGL, prefersReducedMotion } from "@/components/home/three-utils";
+
+const TurnScene = dynamic(() => import("@/components/home/ShowcaseScene"), { ssr: false });
 
 /**
  * The photo viewer on a product page: one large image plus a thumbnail strip.
@@ -48,6 +52,13 @@ import Image from "next/image";
  * 4. **Nothing here is lazy.** The main photo is above the fold and the
  *    thumbnails sit directly beneath it, so deferring either bought nothing
  *    and, on the live site, left them permanently blank.
+  *
+ * 5. **The 3D view uses the same photos, nothing invented.** "View in 3D"
+ *    mounts the current photo on the front of a card and the next one on the
+ *    back. three.js is only downloaded when someone presses the button.
+ *
+ * 6. **Hover zoom is mouse-only.** On touch, a finger on the photo is trying
+ *    to scroll the page, not inspect a clasp.
  */
 export function PhotoViewer({
   images,
@@ -57,31 +68,111 @@ export function PhotoViewer({
   title: string;
 }) {
   const [active, setActive] = useState(0);
+  const [mode, setMode] = useState<"photo" | "3d">("photo");
+  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
+  // Decided after hydration: the server can't know, and guessing differently
+  // on each side would make React throw the markup away.
+  const [can3d, setCan3d] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setCan3d(hasWebGL() && !prefersReducedMotion()));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   // Defensive: an out-of-range index would render a blank frame. This can only
   // happen if the product is edited to have fewer photos while a page is open.
   const current = Math.min(active, images.length - 1);
+  const go = (d: number) => setActive((current + d + images.length) % images.length);
+
+  function onMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+  }
 
   return (
     <div>
-      <div className="relative aspect-square overflow-hidden rounded-3xl border border-duv-line bg-white">
-        <Image
-          key={images[current]}
-          src={images[current]}
-          alt={
-            images.length > 1
-              ? `${title} — photo ${current + 1} of ${images.length}`
-              : title
-          }
-          fill
-          sizes="(max-width: 1024px) 100vw, 600px"
-          className="object-contain"
-          priority
-        />
+      <div
+        className={`group relative aspect-square overflow-hidden rounded-[32px] ring-1 transition-colors ${
+          mode === "3d" ? "bg-gradient-to-b from-ink-2 to-ink ring-white/10" : "bg-white ring-ink/8"
+        }`}
+      >
+        {mode === "3d" ? (
+          <>
+            <TurnScene
+              front={images[current]}
+              back={images[(current + 1) % images.length]}
+              edge="#6246FF"
+              idle
+              active
+            />
+            <p className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-4 py-2 text-[12.5px] font-semibold text-white/85 backdrop-blur">
+              Drag to turn it over ↻
+            </p>
+          </>
+        ) : (
+          <div
+            className="absolute inset-0 cursor-zoom-in"
+            onPointerMove={onMove}
+            onPointerLeave={() => setZoom(null)}
+          >
+            <Image
+              key={images[current]}
+              src={images[current]}
+              alt={images.length > 1 ? `${title} — photo ${current + 1} of ${images.length}` : title}
+              fill
+              sizes="(max-width: 1024px) 100vw, 640px"
+              className="object-contain p-6 transition-transform duration-200 ease-out"
+              style={zoom ? { transform: "scale(1.9)", transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
+              priority
+            />
+          </div>
+        )}
+
+        {/* controls */}
+        <div className="absolute left-4 top-4 flex gap-2">
+          {can3d && (
+            <button
+              type="button"
+              onClick={() => setMode((m) => (m === "3d" ? "photo" : "3d"))}
+              aria-pressed={mode === "3d"}
+              className={`rounded-full px-4 py-2 text-[12.5px] font-bold shadow-sm transition-colors ${
+                mode === "3d" ? "bg-lime text-ink" : "bg-ink text-white hover:bg-iris"
+              }`}
+            >
+              {mode === "3d" ? "Back to photos" : "View in 3D"}
+            </button>
+          )}
+        </div>
+        {images.length > 1 && (
+          <span className="absolute right-4 top-4 rounded-full bg-ink/80 px-3 py-1.5 text-[12px] font-bold tabular-nums text-white">
+            {current + 1} / {images.length}
+          </span>
+        )}
+
+        {images.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label="Previous photo"
+              className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-[var(--shadow-card)] ring-1 ring-ink/10 transition hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label="Next photo"
+              className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-[var(--shadow-card)] ring-1 ring-ink/10 transition hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+            >
+              →
+            </button>
+          </>
+        )}
       </div>
 
       {images.length > 1 && (
-        <ul className="mt-3 flex flex-wrap gap-2.5" role="list">
+        <ul className="mt-4 flex flex-wrap gap-2.5" role="list">
           {images.map((src, i) => (
             <li key={src}>
               <button
@@ -89,19 +180,11 @@ export function PhotoViewer({
                 onClick={() => setActive(i)}
                 aria-label={`Show photo ${i + 1} of ${images.length}`}
                 aria-current={i === current ? "true" : undefined}
-                className={`relative block h-16 w-16 overflow-hidden rounded-xl border-2 bg-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-duv-violet ${
-                  i === current
-                    ? "border-duv-violet"
-                    : "border-duv-line hover:border-duv-faint"
+                className={`relative block h-[72px] w-[72px] overflow-hidden rounded-2xl bg-white ring-2 transition ${
+                  i === current ? "ring-iris" : "ring-ink/8 hover:ring-ink/25"
                 }`}
               >
-                <Image
-                  src={src}
-                  alt=""
-                  fill
-                  sizes="64px"
-                  className="object-contain"
-                />
+                <Image src={src} alt="" fill sizes="72px" className="object-contain p-1.5" />
               </button>
             </li>
           ))}

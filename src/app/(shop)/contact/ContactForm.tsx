@@ -5,7 +5,7 @@ import { CONTACT_TOPICS } from "@/lib/contact-topics";
 import { site } from "@/lib/site";
 
 const field =
-  "w-full rounded-2xl border border-duv-line bg-white px-4 py-3 text-[15px] text-duv-plum placeholder:text-duv-faint-ink focus:border-duv-violet focus:outline-none";
+  "w-full rounded-[18px] border-0 bg-mist px-4 py-3.5 text-[15px] text-ink ring-1 ring-ink/8 placeholder:text-duv-faint-ink focus:bg-white focus:ring-2 focus:ring-iris focus:outline-none";
 
 export function ContactForm() {
   // Stamped once on mount. The endpoint compares it against arrival time —
@@ -81,11 +81,11 @@ export function ContactForm() {
 
   if (sent) {
     return (
-      <div className="rounded-3xl border-2 border-duv-green bg-duv-mint/20 p-7">
-        <h2 className="font-display text-[21px] font-extrabold tracking-[-0.02em]">
+      <div className="rounded-[28px] bg-lime p-7 text-ink">
+        <h2 className="font-display text-[26px] font-extrabold tracking-[-0.03em] text-ink">
           Message sent
         </h2>
-        <p className="mt-2 text-[14.5px] leading-relaxed text-duv-plum/80">
+        <p className="mt-2 text-[14.5px] leading-relaxed text-ink/85">
           It landed in the inbox a person actually reads. We reply{" "}
           {site.contact.responseTime} — check your spam folder if you don&rsquo;t hear back,
           because that&rsquo;s where replies occasionally end up.
@@ -93,7 +93,7 @@ export function ContactForm() {
         <button
           type="button"
           onClick={() => setSent(false)}
-          className="mt-5 text-[14px] font-bold text-duv-violet underline decoration-2 underline-offset-4 hover:text-duv-pink-ink"
+          className="mt-5 text-[14px] font-bold text-iris underline decoration-2 underline-offset-4 hover:text-flame-ink"
         >
           Send another
         </button>
@@ -102,8 +102,8 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-3xl border border-duv-line bg-white p-7">
-      <h2 className="font-display text-[21px] font-extrabold tracking-[-0.02em]">
+    <form onSubmit={submit} className="rounded-[28px] bg-white p-6 ring-1 ring-ink/8 sm:p-8">
+      <h2 className="font-display text-[26px] font-extrabold tracking-[-0.03em] text-ink">
         Send us a message
       </h2>
       <p className="mt-1.5 text-[14px] leading-relaxed text-duv-muted">
@@ -201,7 +201,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={busy}
-        className="mt-6 rounded-full bg-duv-pink-deep px-8 py-3.5 text-[15px] font-bold text-white transition-colors hover:bg-duv-coral-deep disabled:bg-duv-faint"
+        className="btn btn-flame mt-6 w-full sm:w-auto"
       >
         {busy ? "Sending…" : "Send message"}
       </button>

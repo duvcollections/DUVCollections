@@ -44,7 +44,7 @@ export function OrderLookup({ initial = null }: { initial?: Found | null }) {
   }
 
   const input =
-    "w-full rounded-full border border-duv-line bg-white px-5 py-3 text-[15px] focus:border-duv-violet focus:outline-none";
+    "w-full rounded-full border-0 bg-mist px-5 py-3.5 text-[15px] text-ink ring-1 ring-ink/8 focus:bg-white focus:ring-2 focus:ring-iris focus:outline-none";
 
   return (
     <>
@@ -52,13 +52,13 @@ export function OrderLookup({ initial = null }: { initial?: Found | null }) {
         <button
           type="button"
           onClick={() => setShowForm(true)}
-          className="text-[14px] font-bold text-duv-violet underline decoration-2 underline-offset-4 hover:text-duv-pink"
+          className="text-[14px] font-bold text-iris underline decoration-2 underline-offset-4 hover:text-flame-ink"
         >
           Look up a different order
         </button>
       )}
 
-      <form onSubmit={submit} className={`max-w-lg ${showForm ? "" : "hidden"}`}>
+      <form onSubmit={submit} className={`max-w-lg rounded-[28px] bg-white p-6 ring-1 ring-ink/8 sm:p-8 ${showForm ? "" : "hidden"}`}>
         <div className="space-y-4">
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-bold text-duv-plum">Order reference</span>
@@ -69,7 +69,7 @@ export function OrderLookup({ initial = null }: { initial?: Found | null }) {
               className={`${input} font-mono uppercase`}
               required
             />
-            <span className="mt-1.5 block text-[12.5px] text-duv-faint">
+            <span className="mt-1.5 block text-[12.5px] text-duv-faint-ink">
               The 12 characters shown on your order confirmation page and receipt.
             </span>
           </label>
@@ -83,7 +83,7 @@ export function OrderLookup({ initial = null }: { initial?: Found | null }) {
               className={input}
               required
             />
-            <span className="mt-1.5 block text-[12.5px] text-duv-faint">
+            <span className="mt-1.5 block text-[12.5px] text-duv-faint-ink">
               The one you entered at checkout.
             </span>
           </label>
@@ -91,7 +91,7 @@ export function OrderLookup({ initial = null }: { initial?: Found | null }) {
         <button
           type="submit"
           disabled={busy}
-          className="mt-6 rounded-full bg-duv-pink px-8 py-3.5 text-[15px] font-bold text-white hover:bg-duv-coral disabled:bg-duv-faint"
+          className="btn btn-flame mt-6 w-full disabled:bg-duv-faint"
         >
           {busy ? "Looking…" : "Find my order"}
         </button>
@@ -104,7 +104,7 @@ export function OrderLookup({ initial = null }: { initial?: Found | null }) {
       )}
 
       {order && (
-        <div className="mt-8 max-w-2xl rounded-3xl border border-duv-line bg-white p-7">
+        <div className="mt-8 max-w-2xl rounded-[28px] bg-white ring-1 ring-ink/8 p-7">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="font-display text-2xl font-extrabold tracking-tight">
               <span className="font-mono">{order.ref}</span>
@@ -135,7 +135,7 @@ export function OrderLookup({ initial = null }: { initial?: Found | null }) {
                   href={order.trackingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-block rounded-full bg-duv-plum px-6 py-3 text-[14px] font-bold text-white hover:bg-duv-violet"
+                  className="mt-4 inline-block btn btn-ink"
                 >
                   Track your parcel
                 </a>
@@ -170,7 +170,7 @@ export function OrderLookup({ initial = null }: { initial?: Found | null }) {
 
           <p className="mt-5 text-[13px] leading-relaxed text-duv-muted">
             Something wrong? Email{" "}
-            <a className="font-semibold text-duv-violet underline underline-offset-2" href={`mailto:${site.contact.support}`}>
+            <a className="font-semibold text-iris underline underline-offset-2" href={`mailto:${site.contact.support}`}>
               {site.contact.support}
             </a>{" "}
             quoting {order.ref}.

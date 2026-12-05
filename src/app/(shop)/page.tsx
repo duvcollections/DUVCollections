@@ -336,7 +336,7 @@ export default async function Home() {
             { n: 1900, suffix: "+", label: "orders shipped", note: "On eBay as DUV Prints and Gifts USA, since 2023.", bg: "bg-iris", fg: "text-white", sub: "text-white/75" },
             { n: 100, suffix: "%", label: "positive feedback", note: "Across every one of those orders.", bg: "bg-lime", fg: "text-ink", sub: "text-ink/70" },
             { n: products.length, suffix: "", label: "products in stock", note: "Counted live as this page loaded.", bg: "bg-ink", fg: "text-white", sub: "text-on-ink" },
-            { n: site.policy.freeShippingThreshold, prefix: "$", label: "for free shipping", note: `Flat ${money(site.policy.shippingFlatRate)} below that.`, bg: "bg-flame-deep", fg: "text-white", sub: "text-white/80" },
+            { n: site.policy.freeShippingThreshold, prefix: "$", label: "for free shipping", note: "On parcels under 2 lb. Weight-based rates otherwise.", bg: "bg-flame-deep", fg: "text-white", sub: "text-white/80" },
           ].map((s, i) => (
             <li key={s.label}>
               <Reveal delay={i * 80}>

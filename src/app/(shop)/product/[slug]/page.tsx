@@ -9,6 +9,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TrackView } from "@/components/TrackView";
 import { bySlug, getCategory, related, subcategoryLabels, availability } from "@/lib/catalog";
 import { site, money } from "@/lib/site";
+import { quoteShipping } from "@/lib/shipping-rates";
 
 
 /**
@@ -71,7 +72,10 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const cat = getCategory(p.category)!;
   // Absolute URLs, whichever source they came from.
   const photos = photoUrls(p.sku, p.images);
-  const freeShip = p.price >= site.policy.freeShippingThreshold;
+  // This item on its own, priced exactly as checkout will price it: by
+  // weight, free only when it is over the threshold AND light enough.
+  const ship = quoteShipping([{ sku: p.sku, qty: 1 }], [p], p.price);
+  const heavy = (p.shipWeightOz ?? 4) > site.policy.freeShippingMaxOz;
   const avail = availability(p);
 
   // Product structured data — this is what puts your price and availability
@@ -104,7 +108,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         "@type": "OfferShippingDetails",
         shippingRate: {
           "@type": "MonetaryAmount",
-          value: p.price >= site.policy.freeShippingThreshold ? 0 : site.policy.shippingFlatRate,
+          value: ship.amount / 100,
           currency: "USD",
         },
         shippingDestination: { "@type": "DefinedRegion", addressCountry: "US" },
@@ -121,7 +125,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
@@ -136,8 +140,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         ]}
       />
 
-      <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
-        <div>
+      <div className="grid gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
+        <div className="lg:sticky lg:top-24 lg:self-start">
           {/* Real photographs get the gallery; everything else keeps the
               illustrated placeholder, which is still the honest default. */}
           {photos.length > 0 ? (
@@ -150,7 +154,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               title={p.title}
               productImages={p.images}
               priority
-              className="aspect-square rounded-3xl border border-duv-line"
+              className="aspect-square rounded-[32px] ring-1 ring-ink/8"
             />
           )}
           {!hasPhoto(p.sku, p.images) && (
@@ -161,44 +165,52 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         </div>
 
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-duv-faint-ink">
-            {subcategoryLabels[p.subcategory] ?? p.subcategory} · SKU {p.sku}
-          </p>
-          <h1 className="mt-2.5 text-balance font-display text-[clamp(1.75rem,3.5vw,2.5rem)] font-extrabold leading-[1.08] tracking-[-0.03em]">
-            {p.title}
-          </h1>
-
-          <div className="mt-5 flex flex-wrap items-baseline gap-3">
-            <span className="font-display text-4xl font-extrabold tabular-nums">
-              {money(p.price)}
-            </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/shop/${p.category}`}
+              className="rounded-full bg-ink px-3 py-1 text-[11.5px] font-bold uppercase tracking-[0.1em] text-white hover:bg-iris"
+            >
+              {subcategoryLabels[p.subcategory] ?? p.subcategory}
+            </Link>
             {p.wholesale && (
-              <span className="rounded-full bg-duv-violet/15 px-3 py-1 text-[12.5px] font-bold text-duv-violet">
+              <span className="rounded-full bg-lime px-3 py-1 text-[11.5px] font-bold uppercase tracking-[0.1em] text-ink">
                 Wholesale lot
               </span>
             )}
+            <span className="text-[12px] font-semibold text-duv-faint-ink">SKU {p.sku}</span>
+          </div>
+
+          <h1 className="mt-4 text-balance font-display text-[clamp(1.9rem,4vw,3rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-ink">
+            {p.title}
+          </h1>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <span className="font-display text-[44px] font-extrabold leading-none tracking-[-0.04em] tabular-nums text-ink">
+              {money(p.price)}
+            </span>
             {avail === "out-of-stock" ? (
-              <span className="rounded-full bg-duv-line px-3 py-1 text-[12.5px] font-bold text-duv-muted">
+              <span className="rounded-full bg-mist px-3 py-1.5 text-[12.5px] font-bold text-duv-muted">
                 Out of stock
               </span>
             ) : avail === "low-stock" ? (
-              <span className="rounded-full bg-duv-coral/20 px-3 py-1 text-[12.5px] font-bold text-duv-coral">
+              <span className="rounded-full bg-flame/12 px-3 py-1.5 text-[12.5px] font-bold text-flame-ink">
                 Only {p.stock} left
               </span>
             ) : (
-              <span className="rounded-full bg-duv-mint/25 px-3 py-1 text-[12.5px] font-bold text-duv-green-ink">
-                In stock
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-duv-green-ink/10 px-3 py-1.5 text-[12.5px] font-bold text-duv-green-ink">
+                <span className="h-1.5 w-1.5 rounded-full bg-duv-green-ink" aria-hidden="true" />
+                In stock, ships from Texas
               </span>
             )}
           </div>
 
-          <p className="mt-5 text-[16px] leading-relaxed text-duv-muted">{p.description}</p>
+          <p className="mt-6 text-[16px] leading-relaxed text-duv-muted">{p.description}</p>
 
           {p.highlights.length > 0 && (
-            <ul className="mt-5 space-y-2">
+            <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
               {p.highlights.map((h) => (
-                <li key={h} className="flex gap-2.5 text-[14.5px] leading-relaxed text-duv-muted">
-                  <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-duv-pink-deep" />
+                <li key={h} className="flex gap-2.5 rounded-2xl bg-white px-4 py-3 text-[14px] leading-snug text-ink ring-1 ring-ink/8">
+                  <span aria-hidden="true" className="mt-0.5 font-bold text-flame-ink">✓</span>
                   <span>{h}</span>
                 </li>
               ))}
@@ -206,81 +218,84 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           )}
 
           {p.goodFor && (
-            <p className="mt-5 rounded-2xl bg-duv-shell px-4 py-3 text-[14px] text-duv-plum/80">
-              <span className="font-bold text-duv-plum">Good for:</span> {p.goodFor}
+            <p className="mt-5 rounded-2xl bg-mist px-4 py-3.5 text-[14px] text-ink/80">
+              <span className="font-bold text-ink">Good for:</span> {p.goodFor}
             </p>
           )}
 
-          <div className="mt-7 flex flex-wrap items-center gap-4">
-            <AddToCart sku={p.sku} />
-            <Link
-              href="/cart"
-              className="text-[14px] font-bold text-duv-violet underline decoration-2 underline-offset-4 hover:text-duv-pink-ink"
-            >
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <AddToCart sku={p.sku} className="btn btn-flame min-w-[220px] !py-4 !text-[16px]" />
+            <Link href="/cart" className="btn border border-ink/15 bg-white text-ink hover:border-iris hover:text-iris">
               View cart
             </Link>
           </div>
 
           {/* Everything a buyer needs to know before committing, stated up front */}
-          <dl className="mt-8 divide-y divide-duv-line rounded-2xl border border-duv-line bg-white">
-            <div className="flex items-baseline justify-between gap-6 px-5 py-3.5">
-              <dt className="text-[13.5px] font-semibold text-duv-plum">Shipping</dt>
-              <dd className="text-right text-[13.5px] text-duv-muted">
-                {freeShip ? (
-                  <span className="font-bold text-duv-green-ink">Free US shipping</span>
-                ) : (
-                  <>
-                    {money(site.policy.shippingFlatRate)} flat · free over{" "}
-                    {money(site.policy.freeShippingThreshold)}
-                  </>
-                )}
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-6 px-5 py-3.5">
-              <dt className="text-[13.5px] font-semibold text-duv-plum">Dispatch</dt>
-              <dd className="text-right text-[13.5px] text-duv-muted">
-                {site.policy.handlingDays}, then {site.policy.deliveryEstimate}
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-6 px-5 py-3.5">
-              <dt className="text-[13.5px] font-semibold text-duv-plum">Returns</dt>
-              <dd className="text-right text-[13.5px] text-duv-muted">
-                {site.policy.returnWindowDays} days ·{" "}
-                <Link className="text-duv-violet underline underline-offset-2" href="/policies/returns">
-                  read the policy
+          <ul className="mt-8 grid gap-3 sm:grid-cols-3">
+            <li className="rounded-[20px] bg-white p-4 ring-1 ring-ink/8">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-iris">Shipping</p>
+              <p className="mt-1.5 text-[14px] font-bold text-ink">
+                {ship.free ? "Free US shipping" : `${money(ship.amount / 100)} on its own`}
+              </p>
+              <p className="mt-1 text-[12.5px] leading-snug text-duv-muted">
+                {ship.free
+                  ? "On this item, to any US address."
+                  : heavy
+                    ? "Weight-based rate — this one is too heavy to ship free."
+                    : `Free once your order passes ${money(site.policy.freeShippingThreshold)}.`}
+              </p>
+            </li>
+            <li className="rounded-[20px] bg-white p-4 ring-1 ring-ink/8">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-flame-ink">Dispatch</p>
+              <p className="mt-1.5 text-[14px] font-bold text-ink">{site.policy.handlingDays}</p>
+              <p className="mt-1 text-[12.5px] leading-snug text-duv-muted">Then {site.policy.deliveryEstimate}.</p>
+            </li>
+            <li className="rounded-[20px] bg-white p-4 ring-1 ring-ink/8">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-duv-green-ink">Returns</p>
+              <p className="mt-1.5 text-[14px] font-bold text-ink">{site.policy.returnWindowDays} days</p>
+              <p className="mt-1 text-[12.5px] leading-snug text-duv-muted">
+                <Link className="text-iris underline underline-offset-2" href="/policies/returns">
+                  Read the policy
                 </Link>
-              </dd>
-            </div>
-          </dl>
+              </p>
+            </li>
+          </ul>
 
-          {Object.keys(p.specs).length > 0 && (
-            <section className="mt-8">
-              <h2 className="text-[11px] font-bold uppercase tracking-[0.15em] text-duv-faint-ink">
-                Specifications
-              </h2>
-              <dl className="mt-3 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
-                {Object.entries({
-                  ...p.specs,
-                  "Item number": p.mpn,
-                  ...(p.upc ? { UPC: p.upc } : {}),
-                  "Ship weight": `${p.shipWeightOz} oz`,
-                  Condition: "New",
-                }).map(([k, v]) => (
-                  <div key={k} className="flex items-baseline justify-between gap-4 border-b border-duv-line py-2">
-                    <dt className="text-[13.5px] text-duv-muted">{k}</dt>
-                    <dd className="text-right text-[13.5px] font-semibold">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
+          <details open className="group mt-8 rounded-[24px] bg-white ring-1 ring-ink/8">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-display text-[18px] font-extrabold tracking-[-0.02em] text-ink">
+              Specifications
+              <span className="text-duv-muted transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+            </summary>
+            <dl className="grid gap-x-8 px-5 pb-4 sm:grid-cols-2">
+              {Object.entries({
+                ...p.specs,
+                "Item number": p.mpn,
+                ...(p.upc ? { UPC: p.upc } : {}),
+                "Ship weight": `${p.shipWeightOz} oz`,
+                Condition: "New",
+              }).map(([k, v]) => (
+                <div key={k} className="flex items-baseline justify-between gap-4 border-t border-duv-line py-2.5">
+                  <dt className="text-[13.5px] text-duv-muted">{k}</dt>
+                  <dd className="text-right text-[13.5px] font-semibold text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
         </div>
       </div>
 
-      <section className="mt-20">
-        <h2 className="mb-6 font-display text-2xl font-extrabold tracking-[-0.02em]">
-          You might also need
-        </h2>
+      <section className="mt-24">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <h2 className="font-display text-[clamp(1.8rem,4vw,2.75rem)] font-extrabold leading-none tracking-[-0.035em] text-ink">
+            You might also need
+          </h2>
+          <Link
+            href={`/shop/${p.category}`}
+            className="text-[14.5px] font-bold text-ink underline decoration-flame decoration-[3px] underline-offset-[6px] hover:text-iris"
+          >
+            More {cat.name.toLowerCase()}
+          </Link>
+        </div>
         <ProductGrid items={await related(p)} />
       </section>
     </div>

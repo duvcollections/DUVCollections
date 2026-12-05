@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ProductImage } from "@/components/ProductImage";
+import { Mark } from "@/components/Mark";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
@@ -69,14 +70,15 @@ export function CartView() {
 
   if (count === 0) {
     return (
-      <div className="rounded-3xl border border-duv-line bg-white p-14 text-center">
-        <p className="font-display text-2xl font-extrabold">Your cart is empty</p>
+      <div className="relative overflow-hidden rounded-[32px] bg-white p-14 text-center ring-1 ring-ink/8">
+        <Mark className="mx-auto mb-5 h-16 w-16" />
+        <p className="font-display text-3xl font-extrabold tracking-[-0.03em] text-ink">Your cart is empty</p>
         <p className="mx-auto mt-2 max-w-[42ch] text-[15px] text-duv-muted">
           Nothing added yet. Have a look at the printing supplies or the jewelry shelves.
         </p>
         <Link
           href="/shop"
-          className="mt-7 inline-block rounded-full bg-duv-pink-deep px-8 py-4 text-[15px] font-bold text-white hover:bg-duv-coral-deep"
+          className="btn btn-flame mt-7"
         >
           Browse the catalogue
         </Link>
@@ -86,7 +88,7 @@ export function CartView() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:items-start">
-      <ul className="divide-y divide-duv-line rounded-3xl border border-duv-line bg-white">
+      <ul className="divide-y divide-duv-line overflow-hidden rounded-[28px] bg-white ring-1 ring-ink/8">
         {lines.map((l) => {
           const p = catalog.find((x) => x.sku === l.sku);
           if (!p) return null;
@@ -98,19 +100,20 @@ export function CartView() {
                   category={p.category}
                   art={p.art}
                   title={p.title}
+                  productImages={p.image ? [p.image] : undefined}
                   compact
-                  className="h-24 w-24 rounded-xl sm:h-28 sm:w-28"
+                  className="h-24 w-24 rounded-2xl ring-1 ring-ink/8 sm:h-28 sm:w-28"
                 />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col">
-                <h2 className="text-[14.5px] font-bold leading-snug">
-                  <Link href={`/product/${p.slug}`} className="hover:text-duv-violet">
+                <h2 className="text-[15px] font-semibold leading-snug text-ink">
+                  <Link href={`/product/${p.slug}`} className="hover:text-iris">
                     {p.title}
                   </Link>
                 </h2>
                 <p className="mt-1 text-[12.5px] text-duv-faint-ink">SKU {p.sku}</p>
                 <div className="mt-auto flex flex-wrap items-center gap-4 pt-3">
-                  <div className="flex items-center gap-1 rounded-full border border-duv-line">
+                  <div className="flex items-center gap-1 rounded-full bg-mist">
                     <button
                       type="button"
                       onClick={() => setQty(l.sku, l.qty - 1)}
@@ -140,7 +143,7 @@ export function CartView() {
                   </button>
                 </div>
               </div>
-              <p className="shrink-0 font-display text-[17px] font-extrabold tabular-nums">
+              <p className="shrink-0 font-display text-[19px] font-extrabold tabular-nums text-ink">
                 {money(p.price * l.qty)}
               </p>
             </li>
@@ -148,52 +151,61 @@ export function CartView() {
         })}
       </ul>
 
-      <aside className="rounded-3xl border border-duv-line bg-white p-6 lg:sticky lg:top-28">
-        <h2 className="font-display text-xl font-extrabold">Order summary</h2>
+      <aside className="relative overflow-hidden rounded-[28px] bg-ink p-6 text-white sm:p-7 lg:sticky lg:top-24">
+        <div className="aura -right-16 -top-16 h-48 w-48 bg-iris/40" aria-hidden="true" />
+        <h2 className="relative font-display text-2xl font-extrabold tracking-[-0.03em]">Order summary</h2>
 
         {/* Only promise free shipping when the basket could actually get it.
             Heavy baskets are excluded by weight however much is spent, and
             dangling an offer the customer cannot reach is worse than silence. */}
         {tooHeavyForFree ? (
-          <p className="mt-4 rounded-xl bg-duv-shell px-4 py-3 text-[13px] text-duv-muted">
+          <p className="relative mt-4 rounded-2xl bg-white/8 px-4 py-3 text-[13px] text-on-ink">
             Shipping is priced by weight for heavier orders.
           </p>
         ) : (
           freeShippingGap > 0 && (
-            <p className="mt-4 rounded-xl bg-tint-printing px-4 py-3 text-[13px] font-semibold text-duv-plum">
-              Add {money(freeShippingGap)} more for free shipping.
-            </p>
+            <div className="relative mt-4 rounded-2xl bg-white/8 px-4 py-3.5">
+              <p className="text-[13px] font-semibold text-white">
+                Add <span className="text-lime">{money(freeShippingGap)}</span> more for free shipping.
+              </p>
+              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-lime to-sky transition-[width] duration-500"
+                  style={{ width: `${Math.min(100, (subtotal / site.policy.freeShippingThreshold) * 100)}%` }}
+                />
+              </div>
+            </div>
           )
         )}
 
-        <dl className="mt-5 space-y-2.5 text-[14.5px]">
+        <dl className="relative mt-5 space-y-2.5 text-[14.5px]">
           <div className="flex justify-between">
-            <dt className="text-duv-muted">Subtotal</dt>
+            <dt className="text-on-ink">Subtotal</dt>
             <dd className="font-semibold tabular-nums">{money(subtotal)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-duv-muted">
+            <dt className="text-on-ink">
               Shipping
               {shippingLabel && shipping > 0 && (
-                <span className="block text-[12px] text-duv-faint-ink">{shippingLabel}</span>
+                <span className="block text-[12px] text-on-ink">{shippingLabel}</span>
               )}
             </dt>
             <dd className="font-semibold tabular-nums">
-              {shipping === 0 ? <span className="text-duv-green-ink">Free</span> : money(shipping)}
+              {shipping === 0 ? <span className="text-lime">Free</span> : money(shipping)}
             </dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-duv-muted">Sales tax</dt>
-            <dd className="text-[13px] text-duv-faint-ink">Calculated at checkout</dd>
+            <dt className="text-on-ink">Sales tax</dt>
+            <dd className="text-[13px] text-on-ink">Calculated at checkout</dd>
           </div>
-          <div className="flex justify-between border-t border-duv-line pt-3.5 text-[17px]">
+          <div className="flex justify-between border-t border-white/10 pt-3.5 text-[17px]">
             <dt className="font-bold">Total</dt>
-            <dd className="font-display font-extrabold tabular-nums">{money(total)}</dd>
+            <dd className="font-display text-[22px] font-extrabold tabular-nums">{money(total)}</dd>
           </div>
         </dl>
 
         {cancelled && !error && (
-          <p className="mt-5 rounded-xl bg-tint-jewelry px-4 py-3 text-[13px] text-duv-plum">
+          <p className="relative mt-5 rounded-2xl bg-gold/15 px-4 py-3 text-[13px] text-gold">
             Checkout was cancelled — nothing was charged and your cart is still here.
           </p>
         )}
@@ -201,7 +213,7 @@ export function CartView() {
         {error && (
           <p
             role="alert"
-            className="mt-5 rounded-xl bg-duv-red/10 px-4 py-3 text-[13px] font-semibold text-duv-red"
+            className="relative mt-5 rounded-2xl bg-flame/15 px-4 py-3 text-[13px] font-semibold text-[#ff8fa3]"
           >
             {error}
           </p>
@@ -211,20 +223,20 @@ export function CartView() {
           type="button"
           onClick={checkout}
           disabled={busy}
-          className="mt-6 w-full rounded-full bg-duv-pink-deep px-6 py-4 text-[15px] font-bold text-white transition-colors hover:bg-duv-coral-deep disabled:cursor-wait disabled:bg-duv-faint"
+          className="relative mt-6 w-full rounded-full bg-lime px-6 py-4 text-[16px] font-bold text-ink transition hover:-translate-y-0.5 hover:bg-white disabled:cursor-wait disabled:bg-white/40"
         >
           {busy ? "Taking you to checkout…" : "Checkout securely"}
         </button>
 
-        <p className="mt-3 text-center text-[12.5px] leading-relaxed text-duv-muted">
+        <p className="relative mt-3 text-center text-[12.5px] leading-relaxed text-on-ink">
           Payment is handled by Stripe. Your card details go straight to them and never
           touch our servers. Sales tax is calculated from your delivery address on the
           next screen.
         </p>
-        <p className="mt-2 text-center text-[12.5px] text-duv-muted">
+        <p className="relative mt-2 text-center text-[12.5px] text-on-ink">
           Prefer an invoice?{" "}
           <a
-            className="font-semibold text-duv-violet underline underline-offset-2"
+            className="font-semibold text-lime underline underline-offset-2"
             href={`mailto:${site.contact.sales}`}
           >
             Email {site.contact.sales}

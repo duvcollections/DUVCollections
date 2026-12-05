@@ -5,6 +5,7 @@ import { CartProvider } from "@/lib/cart";
 import { getProducts, visibleCategories } from "@/lib/catalog";
 import { site } from "@/lib/site";
 import { Analytics } from "@/components/Analytics";
+import { photoUrls } from "@/components/ProductImage";
 
 /**
  * Organization structured data. This is what lets Google show your business
@@ -46,6 +47,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     // Needed to price shipping in the cart. Without it every item looks like
     // the 4 oz default and a six-pound roll quotes as a pendant.
     shipWeightOz: p.shipWeightOz ?? 4,
+    image: photoUrls(p.sku, p.images)[0],
   }));
 
   return (

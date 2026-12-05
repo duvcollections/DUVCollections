@@ -18,14 +18,14 @@ import { site } from "@/lib/site";
 export default function NotFound() {
   return (
     <>
-      <header className="border-b border-duv-line bg-duv-cream">
+      <header className="border-b border-white/10 bg-ink">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link href="/" aria-label={`${site.name} — home`}>
-            <Logo />
+            <Logo reversed />
           </Link>
           <Link
             href="/shop"
-            className="rounded-full bg-duv-pink px-5 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-duv-coral"
+            className="rounded-full bg-lime px-5 py-2.5 text-[14px] font-bold text-ink transition-colors hover:bg-white"
           >
             Shop
           </Link>
@@ -33,8 +33,8 @@ export default function NotFound() {
       </header>
 
       <main id="main" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-duv-pink">404</p>
-        <h1 className="mt-3 max-w-[20ch] text-balance font-display text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
+        <p className="font-display text-[clamp(6rem,18vw,12rem)] font-extrabold leading-none tracking-[-0.06em] text-spectrum">404</p>
+        <h1 className="mt-2 max-w-[20ch] text-balance font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.04em] text-ink sm:text-5xl">
           That page isn&rsquo;t here
         </h1>
         <p className="mt-4 max-w-[62ch] text-[17px] leading-relaxed text-duv-muted">
@@ -50,7 +50,7 @@ export default function NotFound() {
             <li key={l.href}>
               <Link
                 href={l.href}
-                className="lift block rounded-2xl border border-duv-line bg-white p-6 font-display text-[17px] font-extrabold tracking-[-0.02em] hover:text-duv-violet"
+                className="lift block rounded-[22px] bg-white ring-1 ring-ink/8 p-6 font-display text-[17px] font-extrabold tracking-[-0.02em] hover:text-iris"
               >
                 {l.label} <span aria-hidden="true">→</span>
               </Link>
@@ -62,14 +62,14 @@ export default function NotFound() {
           Looking for an order?{" "}
           <Link
             href="/orders"
-            className="font-bold text-duv-violet underline decoration-2 underline-offset-4 hover:text-duv-pink"
+            className="font-bold text-iris underline decoration-2 underline-offset-4 hover:text-flame-ink"
           >
             Track it here
           </Link>
           , or email{" "}
           <a
             href={`mailto:${site.contact.support}`}
-            className="font-bold text-duv-violet underline decoration-2 underline-offset-4 hover:text-duv-pink"
+            className="font-bold text-iris underline decoration-2 underline-offset-4 hover:text-flame-ink"
           >
             {site.contact.support}
           </a>

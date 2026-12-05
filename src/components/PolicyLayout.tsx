@@ -24,14 +24,14 @@ export function PolicyLayout({
 }) {
   return (
     <>
-      <PageHeader eyebrow="Policies" title={title} lede={lede} />
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+      <PageHeader eyebrow="Policies" title={title} lede={lede} compact />
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
         <Breadcrumbs
           trail={[{ href: "/", label: "Home" }, { label: title }]}
         />
-        <div className="grid gap-12 lg:grid-cols-[220px_1fr]">
-          <nav aria-label="All policies" className="lg:sticky lg:top-28 lg:self-start">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.15em] text-duv-faint">
+        <div className="grid gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">
+          <nav aria-label="All policies" className="lg:sticky lg:top-24 lg:self-start lg:rounded-[24px] lg:bg-white lg:p-4 lg:ring-1 lg:ring-ink/8">
+            <h2 className="px-1 text-[11px] font-bold uppercase tracking-[0.15em] text-duv-faint-ink">
               All policies
             </h2>
             <ul className="mt-3 flex flex-wrap gap-2 lg:flex-col lg:gap-0">
@@ -40,10 +40,10 @@ export function PolicyLayout({
                   <Link
                     href={p.href}
                     aria-current={p.href === current ? "page" : undefined}
-                    className={`block rounded-lg px-3 py-2 text-[14px] font-semibold transition-colors ${
+                    className={`block rounded-full px-4 py-2.5 text-[14px] font-semibold transition-colors ${
                       p.href === current
-                        ? "bg-duv-plum text-white"
-                        : "text-duv-muted hover:bg-white hover:text-duv-plum"
+                        ? "bg-ink text-white"
+                        : "bg-white text-duv-muted ring-1 ring-ink/8 hover:text-ink lg:bg-transparent lg:ring-0 lg:hover:bg-mist"
                     }`}
                   >
                     {p.label}
@@ -51,12 +51,12 @@ export function PolicyLayout({
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-[12.5px] leading-relaxed text-duv-faint">
+            <p className="mt-5 px-1 text-[12.5px] leading-relaxed text-duv-faint-ink">
               Last updated {site.policiesLastUpdated}
             </p>
           </nav>
 
-          <div className="prose-duv">
+          <div className="prose-duv max-w-none rounded-[28px] bg-white p-6 ring-1 ring-ink/8 sm:p-10 lg:max-w-[820px]">
             {children}
 
             <hr className="rule-ink my-12" />

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { site } from "@/lib/site";
+import { Reveal } from "@/components/Reveal";
+import { Tilt } from "@/components/home/Tilt";
 
 export const metadata: Metadata = {
   title: "Custom Printing",
@@ -21,34 +23,47 @@ export default function CustomPrinting() {
     <>
       <PageHeader
         eyebrow="Custom printing"
-        title="Your artwork, pressed properly"
+        title="Your artwork,"
+        accent="pressed properly."
         lede="DTF and sublimation printing on our blanks or yours. Every job is quoted in writing and proofed before it goes near a press — because a surprise on a custom order is nobody's idea of a good time."
       >
         <a
           href={`mailto:${site.contact.sales}?subject=Custom%20printing%20quote`}
-          className="mt-8 inline-block rounded-full bg-duv-pink px-8 py-4 text-[15px] font-bold text-white hover:bg-duv-coral"
+          className="btn btn-lime mt-9"
         >
-          Email a quote request
+          Email a quote request <span aria-hidden="true">→</span>
         </a>
       </PageHeader>
 
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map(([t, b], i) => (
-            <li key={t} className="rounded-3xl border border-duv-line bg-white p-6">
-              <span className="font-mono text-[12px] font-bold text-duv-pink">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h2 className="mt-2.5 font-display text-[18px] font-extrabold tracking-[-0.02em]">
-                {t}
-              </h2>
-              <p className="mt-2 text-[14px] leading-relaxed text-duv-muted">{b}</p>
-            </li>
-          ))}
+          {STEPS.map(([t, b], i) => {
+            const tone = [
+              "bg-iris text-white",
+              "bg-lime text-ink",
+              "bg-ink text-white",
+              "bg-flame-deep text-white",
+            ][i];
+            return (
+              <li key={t}>
+                <Reveal delay={i * 80} className="h-full">
+                  <Tilt className="h-full rounded-[28px]" max={7}>
+                    <div className={`flex h-full min-h-[220px] flex-col rounded-[28px] p-6 ${tone}`}>
+                      <span className="pop font-display text-[46px] font-extrabold leading-none tracking-[-0.05em] opacity-90">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <h2 className="pop mt-auto font-display text-[20px] font-extrabold tracking-[-0.02em]">{t}</h2>
+                      <p className="mt-2 text-[14px] leading-relaxed opacity-80">{b}</p>
+                    </div>
+                  </Tilt>
+                </Reveal>
+              </li>
+            );
+          })}
         </ol>
 
         <div className="mt-14 grid gap-10 lg:grid-cols-2">
-          <div className="prose-duv">
+          <div className="prose-duv max-w-none rounded-[28px] bg-white p-6 ring-1 ring-ink/8 sm:p-10">
             <h2>What we can print</h2>
             <ul>
               <li><strong>DTF transfers</strong> — full colour on cotton, polyester and blends, light or dark.</li>
@@ -86,15 +101,16 @@ export default function CustomPrinting() {
             </p>
           </div>
 
-          <aside className="lg:sticky lg:top-28 lg:self-start">
-            <div className="rounded-3xl bg-tint-jewelry p-7">
-              <h2 className="font-display text-[21px] font-extrabold tracking-[-0.02em]">
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <div className="relative overflow-hidden rounded-[28px] bg-ink p-7 text-white">
+              <div className="aura -right-12 -top-12 h-44 w-44 bg-flame/35" aria-hidden="true" />
+              <h2 className="relative font-display text-[26px] font-extrabold tracking-[-0.03em]">
                 Ready to quote
               </h2>
-              <p className="mt-3 text-[14.5px] leading-relaxed text-duv-plum/75">
+              <p className="relative mt-3 text-[14.5px] leading-relaxed text-on-ink">
                 Include these and you will get a firm price in one reply instead of four:
               </p>
-              <ul className="mt-4 space-y-2.5 text-[14px] text-duv-plum/85">
+              <ul className="relative mt-5 space-y-2.5 text-[14px] text-white/90">
                 {[
                   "The artwork file, at its original size",
                   "What it goes on — our blank or yours",
@@ -103,7 +119,7 @@ export default function CustomPrinting() {
                   "When you need it",
                 ].map((x) => (
                   <li key={x} className="flex gap-2.5">
-                    <span aria-hidden="true" className="font-bold text-duv-pink">
+                    <span aria-hidden="true" className="font-bold text-lime">
                       →
                     </span>
                     <span>{x}</span>
@@ -112,11 +128,11 @@ export default function CustomPrinting() {
               </ul>
               <a
                 href={`mailto:${site.contact.sales}?subject=Custom%20printing%20quote`}
-                className="mt-7 block rounded-full bg-duv-plum px-6 py-3.5 text-center text-[14.5px] font-bold text-white hover:bg-duv-violet"
+                className="btn btn-lime relative mt-7 w-full"
               >
                 {site.contact.sales}
               </a>
-              <p className="mt-3 text-center text-[12.5px] text-duv-plum/60">
+              <p className="relative mt-3 text-center text-[12.5px] text-on-ink">
                 Online artwork upload is coming. For now, email is the fastest route.
               </p>
             </div>

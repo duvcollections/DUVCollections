@@ -50,7 +50,9 @@ export default async function Orders({
     <>
       <PageHeader
         eyebrow="Your order"
-        title="Track your order"
+        title="Track your"
+        accent="order."
+        compact
         lede={
           initial
             ? "Here's where your parcel is. This page updates itself — the link in your email always shows the latest."
@@ -61,7 +63,7 @@ export default async function Orders({
         <Breadcrumbs trail={[{ href: "/", label: "Home" }, { label: "Track your order" }]} />
 
         {linkFailed && (
-          <p className="mb-8 max-w-lg rounded-2xl border-2 border-duv-amber bg-tint-jewelry px-5 py-4 text-[14px] leading-relaxed text-duv-plum">
+          <p className="mb-8 max-w-lg rounded-[22px] bg-gold/20 px-5 py-4 text-[14px] leading-relaxed text-ink ring-1 ring-gold">
             That link has expired or isn&rsquo;t valid any more. Tracking links stop working after
             a few months on purpose, so an old email can&rsquo;t be used to look up an address.
             Enter your details below and you&rsquo;ll get straight to the same page.
@@ -70,7 +72,7 @@ export default async function Orders({
 
         <OrderLookup initial={initial} />
 
-        <p className="mt-10 max-w-lg text-[13px] leading-relaxed text-duv-faint">
+        <p className="mt-10 max-w-lg text-[13px] leading-relaxed text-duv-faint-ink">
           We ask for both the reference and your email so nobody else can look up your address by
           guessing an order number. If you&rsquo;ve lost your confirmation email, write to{" "}
           {site.contact.support} from the address you ordered with and we&rsquo;ll find it.

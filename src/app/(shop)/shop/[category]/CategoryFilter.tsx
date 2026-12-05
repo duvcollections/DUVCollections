@@ -30,8 +30,8 @@ export function CategoryFilter({ allCount }: { allCount: number }) {
       if (matches) visible++;
     }
 
-    const active = "border-duv-plum bg-duv-plum text-white";
-    const idle = "border-duv-line bg-white text-duv-plum hover:border-duv-violet";
+    const active = "bg-ink text-white ring-ink";
+    const idle = "bg-white text-ink ring-ink/10 hover:ring-iris";
     for (const chip of document.querySelectorAll<HTMLElement>("[data-chip-sub]")) {
       const on = (chip.dataset.chipSub ?? "") === sub;
       chip.className = `${chip.dataset.base ?? ""} ${on ? active : idle}`;
@@ -42,7 +42,7 @@ export function CategoryFilter({ allCount }: { allCount: number }) {
     const lotChip = document.querySelector<HTMLElement>("[data-chip-lot]");
     if (lotChip) {
       lotChip.className = `${lotChip.dataset.base ?? ""} ${
-        lot ? "border-duv-violet bg-duv-violet text-white" : idle
+        lot ? "bg-lime text-ink ring-ink" : idle
       }`;
       const label = lotChip.querySelector("[data-lot-label]");
       if (label) label.textContent = lot ? "Showing wholesale lots only" : "Wholesale lots only";

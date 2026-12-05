@@ -6,6 +6,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getCategory, byCategory, subcategoriesOf } from "@/lib/catalog";
 import { CategoryFilter } from "./CategoryFilter";
 import { Suspense } from "react";
+import { SortControl } from "@/components/SortControl";
 
 
 /**
@@ -42,7 +43,7 @@ export async function generateMetadata({
   return { title: c.name, description: c.blurb };
 }
 
-const CHIP_BASE = "rounded-full border px-4 py-2 text-[13.5px] font-semibold transition-colors";
+const CHIP_BASE = "rounded-full px-4 py-2.5 text-[13.5px] font-bold ring-1 transition-colors";
 
 export default async function CategoryPage({ params }: { params: Promise<Params> }) {
   const { category } = await params;
@@ -55,8 +56,14 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
 
   return (
     <>
-      <PageHeader eyebrow="Category" title={c.name} lede={c.long} />
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+      <PageHeader eyebrow={`${all.length} products`} title={c.name} lede={c.long}>
+        <div className="mt-8 flex flex-wrap gap-2.5 text-[13px] font-semibold text-white/85">
+          <span className="rounded-full bg-white/8 px-3.5 py-1.5 ring-1 ring-white/12">Ships from Texas</span>
+          <span className="rounded-full bg-white/8 px-3.5 py-1.5 ring-1 ring-white/12">30-day returns</span>
+          <span className="rounded-full bg-white/8 px-3.5 py-1.5 ring-1 ring-white/12">Secure checkout</span>
+        </div>
+      </PageHeader>
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <Breadcrumbs
           trail={[{ href: "/", label: "Home" }, { href: "/shop", label: "Shop" }, { label: c.name }]}
         />
@@ -74,7 +81,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
               data-chip-sub=""
               data-base={CHIP_BASE}
               aria-current="true"
-              className={`${CHIP_BASE} border-duv-plum bg-duv-plum text-white`}
+              className={`${CHIP_BASE} bg-ink text-white ring-ink`}
             >
               All <span className="ml-1 text-white/70">{all.length}</span>
             </a>
@@ -84,7 +91,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
                 href={`/shop/${category}?sub=${s.id}`}
                 data-chip-sub={s.id}
                 data-base={CHIP_BASE}
-                className={`${CHIP_BASE} border-duv-line bg-white text-duv-plum hover:border-duv-violet`}
+                className={`${CHIP_BASE} bg-white text-ink ring-ink/10 hover:ring-iris`}
               >
                 {s.label} <span className="ml-1 text-duv-faint-ink">{s.count}</span>
               </a>
@@ -98,7 +105,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
               href={`/shop/${category}?lot=1`}
               data-chip-lot=""
               data-base={`${CHIP_BASE} inline-flex items-center gap-2`}
-              className={`${CHIP_BASE} inline-flex items-center gap-2 border-duv-line bg-white text-duv-plum hover:border-duv-violet`}
+              className={`${CHIP_BASE} inline-flex items-center gap-2 bg-white text-ink ring-ink/10 hover:ring-iris`}
             >
               <span data-lot-label="">Wholesale lots only</span>
               <span className="text-duv-faint-ink">{lotCount}</span>
@@ -106,9 +113,12 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
           </div>
         )}
 
-        <p id="cat-count" className="mb-5 text-[13.5px] text-duv-muted">
-          Showing {all.length} of {all.length} products
-        </p>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <p id="cat-count" className="text-[13.5px] font-semibold text-duv-muted">
+            Showing {all.length} of {all.length} products
+          </p>
+          <SortControl gridId="cat-grid" />
+        </div>
 
         <div id="cat-grid">
           <ProductGrid items={all} />
@@ -117,10 +127,10 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
         <p
           id="cat-empty"
           hidden
-          className="mt-4 rounded-2xl border border-duv-line bg-white p-10 text-center text-duv-muted"
+          className="mt-4 rounded-[26px] bg-white p-10 text-center text-duv-muted ring-1 ring-ink/8"
         >
           Nothing matches that filter.{" "}
-          <a href={`/shop/${category}`} className="font-bold text-duv-violet underline underline-offset-4">
+          <a href={`/shop/${category}`} className="font-bold text-iris underline underline-offset-4">
             Show everything
           </a>
         </p>

@@ -184,7 +184,7 @@ export function ChatWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="duv-chat"
-        className="fixed bottom-5 right-5 z-[60] flex items-center gap-2 rounded-full bg-duv-plum px-5 py-3.5 text-[14px] font-bold text-white shadow-lg transition-colors hover:bg-duv-violet"
+        className="fixed bottom-5 right-5 z-[60] flex items-center gap-2 rounded-full bg-iris px-5 py-3.5 text-[14px] font-bold text-white shadow-[0_14px_34px_-12px_rgba(98,70,255,0.8)] ring-1 ring-white/20 transition-colors hover:bg-ink"
       >
         <span aria-hidden="true">{open ? "✕" : "💬"}</span>
         <span>{open ? "Close" : "Help"}</span>
@@ -196,13 +196,13 @@ export function ChatWidget() {
           ref={panelRef}
           role="dialog"
           aria-label="Help and order tracking"
-          className="fixed bottom-[76px] right-5 z-[60] flex max-h-[min(560px,calc(100dvh-110px))] w-[min(380px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-3xl border border-duv-line bg-white shadow-2xl"
+          className="fixed bottom-[76px] right-5 z-[60] flex max-h-[min(560px,calc(100dvh-110px))] w-[min(380px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-[26px] border border-duv-line bg-white shadow-2xl"
         >
-          <div className="border-b border-duv-line bg-duv-shell px-5 py-3.5">
+          <div className="border-b border-white/10 bg-ink px-5 py-4 text-white">
             <p className="font-display text-[15px] font-extrabold tracking-tight">
               {site.name} help
             </p>
-            <p className="text-[12px] text-duv-muted">
+            <p className="text-[12px] text-on-ink">
               Automated — a person answers anything I can&rsquo;t
             </p>
           </div>

@@ -27,7 +27,7 @@ export function ProductTile({ p, className = "" }: { p: Product; className?: str
                 alt={p.title}
                 fill
                 sizes="(max-width: 640px) 70vw, 300px"
-                className={`object-contain p-4 transition duration-500 group-hover:scale-[1.04] ${
+                className={`object-contain p-3 transition sm:p-4 duration-500 group-hover:scale-[1.04] ${
                   photos[1] ? "group-hover:opacity-0" : ""
                 }`}
               />
@@ -37,7 +37,7 @@ export function ProductTile({ p, className = "" }: { p: Product; className?: str
                   alt=""
                   fill
                   sizes="(max-width: 640px) 70vw, 300px"
-                  className="object-contain p-4 opacity-0 transition duration-500 group-hover:scale-[1.04] group-hover:opacity-100"
+                  className="object-contain p-3 opacity-0 sm:p-4 transition duration-500 group-hover:scale-[1.04] group-hover:opacity-100"
                 />
               )}
             </>
@@ -52,28 +52,28 @@ export function ProductTile({ p, className = "" }: { p: Product; className?: str
             />
           )}
 
-          <span className="pop absolute left-3 top-3 rounded-full bg-ink px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-white">
+          <span className="pop absolute left-2.5 top-2.5 rounded-full bg-ink px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-white sm:left-3 sm:top-3 sm:px-3 sm:text-[11px]">
             {subcategoryLabels[p.subcategory] ?? p.subcategory}
           </span>
           {p.wholesale && (
-            <span className="pop absolute right-3 top-3 rounded-full bg-lime px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-ink">
+            <span className="pop absolute bottom-2.5 left-2.5 rounded-full bg-lime px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-ink sm:bottom-3 sm:left-3 sm:px-3 sm:text-[11px]">
               Wholesale lot
             </span>
           )}
         </Link>
 
-        <div className="flex flex-1 flex-col gap-3 p-5">
-          <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">
+        <div className="flex flex-1 flex-col gap-2.5 p-3.5 sm:gap-3 sm:p-5">
+          <h3 className="line-clamp-2 text-[13.5px] font-semibold leading-snug text-ink sm:text-[15px]">
             <Link href={`/product/${p.slug}`} className="hover:text-iris">
               {p.title}
             </Link>
           </h3>
-          <div className="mt-auto flex items-center justify-between gap-3">
-            <span className="font-display text-[22px] font-extrabold tracking-[-0.02em] tabular-nums text-ink">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+            <span className="font-display text-[18px] font-extrabold tracking-[-0.02em] tabular-nums text-ink sm:text-[22px]">
               {money(p.price)}
             </span>
             <span
-              className={`text-[12px] font-semibold ${
+              className={`text-[11.5px] font-semibold sm:text-[12px] ${
                 a === "out-of-stock" ? "text-duv-faint-ink" : a === "low-stock" ? "text-flame-ink" : "text-duv-green-ink"
               }`}
             >
@@ -82,7 +82,7 @@ export function ProductTile({ p, className = "" }: { p: Product; className?: str
           </div>
           <AddToCart
             sku={p.sku}
-            className="w-full rounded-full bg-ink px-4 py-3 text-[13.5px] font-bold text-white transition-colors hover:bg-iris"
+            className="w-full rounded-full bg-ink px-3 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-iris sm:py-3 sm:text-[13.5px]"
           />
         </div>
       </article>

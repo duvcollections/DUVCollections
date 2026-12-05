@@ -35,13 +35,14 @@ export default async function Success({
       <TrackView event="Purchase" />
       <PageHeader
         eyebrow="Thank you"
-        title="Your order is confirmed"
+        title="Your order is"
+        accent="confirmed."
         lede={`Payment went through and a receipt is on its way to your email. We'll pack and dispatch within ${site.policy.handlingDays}, then email you a tracking number the moment the label is bought.`}
       />
 
       <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
         {session_id && (
-          <p className="mb-8 rounded-2xl border border-duv-line bg-white px-5 py-4 text-[13.5px] text-duv-muted">
+          <p className="mb-8 rounded-[22px] bg-white ring-1 ring-ink/8 px-5 py-4 text-[13.5px] text-duv-muted">
             Reference{" "}
             <span className="font-mono font-semibold text-duv-plum">
               {session_id.slice(-12)}
@@ -63,7 +64,7 @@ export default async function Success({
             <li key={t} className="flex gap-4">
               <span
                 aria-hidden="true"
-                className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-duv-plum font-mono text-[12px] font-bold text-white"
+                className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-lime font-display text-[13px] font-extrabold text-ink"
               >
                 {i + 1}
               </span>
@@ -75,9 +76,9 @@ export default async function Success({
           ))}
         </ol>
 
-        <div className="mt-10 rounded-3xl bg-tint-printing p-7">
+        <div className="mt-10 rounded-[28px] bg-mist p-7">
           <h2 className="font-display text-[19px] font-extrabold">Something not right?</h2>
-          <p className="mt-2 text-[14.5px] leading-relaxed text-duv-plum/75">
+          <p className="mt-2 text-[14.5px] leading-relaxed text-duv-muted">
             If the shipping address is wrong, tell us immediately — we can change it free
             before the label is printed. Your reference is filled in already, so there is
             nothing to copy across.
@@ -92,7 +93,7 @@ export default async function Success({
                 ? `/contact?ref=${encodeURIComponent(session_id.slice(-12).toUpperCase())}&topic=${encodeURIComponent("Order or delivery question")}`
                 : "/contact"
             }
-            className="mt-5 inline-block rounded-full bg-duv-plum px-7 py-3.5 text-[15px] font-bold text-white hover:bg-duv-violet"
+            className="mt-5 inline-block btn btn-ink"
           >
             Contact us about this order
           </Link>
@@ -101,19 +102,19 @@ export default async function Success({
         <div className="mt-10 flex flex-wrap gap-4">
           <Link
             href="/shop"
-            className="rounded-full bg-duv-pink-deep px-7 py-3.5 text-[15px] font-bold text-white hover:bg-duv-coral-deep"
+            className="btn btn-flame"
           >
             Keep shopping
           </Link>
           <Link
             href={trackHref}
-            className="rounded-full border-2 border-duv-plum px-7 py-[12px] text-[15px] font-bold text-duv-plum hover:border-duv-violet hover:text-duv-violet"
+            className="btn border border-ink/15 bg-white text-ink hover:border-iris hover:text-iris"
           >
             Track this order
           </Link>
           <Link
             href="/policies/returns"
-            className="rounded-full border-2 border-duv-plum px-7 py-[12px] text-[15px] font-bold text-duv-plum hover:border-duv-violet hover:text-duv-violet"
+            className="btn border border-ink/15 bg-white text-ink hover:border-iris hover:text-iris"
           >
             Returns policy
           </Link>

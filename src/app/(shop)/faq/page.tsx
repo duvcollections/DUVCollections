@@ -76,30 +76,43 @@ export default function Faq() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <PageHeader
         eyebrow="Questions"
-        title="The things people actually ask"
+        title="The things people"
+        accent="actually ask."
         lede="Real answers, including the ones that are not flattering to us. If yours is not here, email and we will add it."
       />
       <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <dl className="divide-y divide-duv-line">
+        {/* Native <details>: keyboard and screen-reader support for free, and
+            every answer is still in the HTML for search engines. */}
+        <div className="space-y-3">
           {FAQ.map((f) => (
-            <div key={f.q} className="py-6">
-              <dt className="font-display text-[19px] font-extrabold leading-snug tracking-[-0.02em]">
+            <details
+              key={f.q}
+              className="group rounded-[22px] bg-white ring-1 ring-ink/8 transition-shadow open:shadow-[var(--shadow-card)]"
+            >
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 px-6 py-5 font-display text-[18px] font-extrabold leading-snug tracking-[-0.02em] text-ink sm:text-[19px]">
                 {f.q}
-              </dt>
-              <dd className="mt-2.5 text-[15px] leading-relaxed text-duv-muted">{f.a}</dd>
-            </div>
+                <span
+                  className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mist text-[18px] text-ink transition-transform duration-300 group-open:rotate-45 group-open:bg-lime"
+                  aria-hidden="true"
+                >
+                  +
+                </span>
+              </summary>
+              <p className="px-6 pb-6 text-[15px] leading-relaxed text-duv-muted">{f.a}</p>
+            </details>
           ))}
-        </dl>
+        </div>
 
-        <div className="mt-12 rounded-3xl bg-tint-gifts p-8 text-center">
-          <p className="font-display text-xl font-extrabold">Still stuck?</p>
-          <p className="mx-auto mt-2 max-w-[44ch] text-[14.5px] leading-relaxed text-duv-plum/75">
+        <div className="relative mt-12 overflow-hidden rounded-[28px] bg-ink p-10 text-center text-white">
+          <div className="aura -left-10 -top-16 h-48 w-48 bg-flame/35" aria-hidden="true" />
+          <p className="relative font-display text-3xl font-extrabold tracking-[-0.03em]">Still stuck?</p>
+          <p className="relative mx-auto mt-2 max-w-[44ch] text-[14.5px] leading-relaxed text-on-ink">
             Email us and a person replies {site.contact.responseTime}. Include your order number
             if you have one.
           </p>
           <Link
             href="/contact"
-            className="mt-6 inline-block rounded-full bg-duv-plum px-7 py-3.5 text-[14.5px] font-bold text-white hover:bg-duv-violet"
+            className="btn btn-lime relative mt-6"
           >
             Contact us
           </Link>

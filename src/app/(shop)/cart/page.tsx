@@ -21,9 +21,10 @@ export default function CartPage() {
       <PageHeader
         eyebrow="Checkout"
         title="Your cart"
+        compact
         lede="Shipping and any sales tax are shown before you pay. We never add a fee at the last step."
       />
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <Breadcrumbs trail={[{ href: "/", label: "Home" }, { label: "Cart" }]} />
         {/* useSearchParams needs a boundary to prerender around — without it
             the whole route falls back to server rendering, which is the thing

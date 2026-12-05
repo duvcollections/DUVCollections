@@ -66,7 +66,8 @@ export function ProductImage({
   const photo = own[0] ?? PHOTOS[sku]?.[0];
   // A live URL is absolute and already sized; a bundled one is a local slug
   // that still needs its path and extension.
-  const isRemote = photo?.startsWith("http");
+  // A path that already starts with "/" (from `photoUrls`) is used as given too.
+  const isRemote = photo?.startsWith("http") || photo?.startsWith("/");
 
   if (photo) {
     return (

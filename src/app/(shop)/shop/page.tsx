@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
+import { SortControl } from "@/components/SortControl";
+import { photoUrls } from "@/components/ProductImage";
 import { PageHeader } from "@/components/PageHeader";
 import { ProductGrid } from "@/components/ProductCard";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -35,34 +38,55 @@ export const metadata: Metadata = {
 
 export default async function ShopAll() {
   const products = await getProducts();
-  const counts = Object.fromEntries(
-    await Promise.all((await visibleCategories()).map(async (c) => [c.id, (await byCategory(c.id)).length] as const)),
-  ) as Record<string, number>;
+  const cats = await Promise.all(
+    (await visibleCategories()).map(async (c) => {
+      const inCat = await byCategory(c.id);
+      const shot = inCat.find((x) => photoUrls(x.sku, x.images).length > 0);
+      return { ...c, count: inCat.length, cover: shot ? photoUrls(shot.sku, shot.images)[0] : null };
+    }),
+  );
 
   return (
     <>
       <PageHeader
-        eyebrow="Catalogue"
-        title="Everything we stock"
-        lede={`All ${products.length} products, priced in US dollars and shipped from the USA. Prices include no hidden fees — what you see is what appears at checkout, plus shipping and any sales tax.`}
-      />
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+        eyebrow="Shop"
+        title="Everything we"
+        accent="stock."
+        lede={`All ${products.length} products, priced in US dollars and shipped from Texas. What you see is what appears at checkout, plus shipping and any sales tax.`}
+      >
+        <ul className="mt-9 flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
+          {cats.map((c) => (
+            <li key={c.id} className="shrink-0">
+              <Link
+                href={`/shop/${c.id}`}
+                className="group flex items-center gap-3 rounded-full bg-white/8 py-1.5 pl-1.5 pr-5 ring-1 ring-white/12 transition-colors hover:bg-white/14 hover:ring-lime/60"
+              >
+                <span className="relative h-11 w-11 overflow-hidden rounded-full bg-white">
+                  {c.cover && <Image src={c.cover} alt="" fill sizes="44px" className="object-cover" />}
+                </span>
+                <span className="text-[14.5px] font-bold text-white">
+                  {c.name}
+                  <span className="ml-2 text-[13px] font-semibold text-on-ink">{c.count}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </PageHeader>
+
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <Breadcrumbs trail={[{ href: "/", label: "Home" }, { label: "Shop" }]} />
 
-        <div className="mb-8 flex flex-wrap gap-2">
-          {(await visibleCategories()).map((c) => (
-            <Link
-              key={c.id}
-              href={`/shop/${c.id}`}
-              className="rounded-full border border-duv-line bg-white px-4 py-2 text-[13.5px] font-semibold text-duv-plum transition-colors hover:border-duv-violet hover:text-duv-violet"
-            >
-              {c.name}
-              <span className="ml-1.5 text-duv-faint-ink">{counts[c.id]}</span>
-            </Link>
-          ))}
+        <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+          <p className="text-[14px] font-semibold text-duv-muted">
+            <span className="font-display text-[22px] font-extrabold text-ink">{products.length}</span> products
+          </p>
+          <SortControl gridId="shop-grid" />
         </div>
 
-        <ProductGrid items={products} />
+        <div id="shop-grid">
+          <ProductGrid items={products} />
+        </div>
       </div>
     </>
   );
