@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listThreads, ticketRef, when, type ThreadStatus } from "@/lib/support";
+import { zohoStatus } from "@/lib/zoho-inbox";
+import ZohoInboxCard from "./ZohoInboxCard";
 
 export const metadata: Metadata = { title: "Support" };
 
@@ -18,8 +20,17 @@ const TONE: Record<ThreadStatus, string> = {
 };
 const LABEL: Record<ThreadStatus, string> = { open: "Needs reply", answered: "Answered", closed: "Closed" };
 
-export default async function SupportInbox({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
-  const { s } = await searchParams;
+const NOTICE: Record<string, string> = {
+  connected: "Connected. New emails to info@ will appear here.",
+  declined: "Zoho connection was cancelled.",
+  state: "That sign-in link expired. Press Connect Zoho again.",
+  token: "Zoho didn't accept the connection. Press Connect Zoho again.",
+  keys: "The Zoho API key isn't set up yet.",
+};
+
+export default async function SupportInbox({ searchParams }: { searchParams: Promise<{ s?: string; zoho?: string }> }) {
+  const { s, zoho } = await searchParams;
+  const inbox = await zohoStatus().catch(() => null);
   const tab = (TABS.find((t) => t.id === s)?.id ?? "open") as ThreadStatus | "all";
   const threads = await listThreads(tab);
 
@@ -29,10 +40,21 @@ export default async function SupportInbox({ searchParams }: { searchParams: Pro
         <div>
           <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em]">Support</h1>
           <p className="mt-1 text-[14px] text-duv-muted">
-            Messages from the website&rsquo;s support form. Reply here and the customer gets a branded email.
+            Messages from the support form and emails to info@. Reply here and the customer gets a branded email.
           </p>
         </div>
       </div>
+
+      {inbox && (
+        <ZohoInboxCard
+          configured={inbox.configured}
+          connected={inbox.connected}
+          mailbox={inbox.mailbox}
+          lastCheck={inbox.lastCheck}
+          lastError={inbox.lastError}
+          notice={zoho ? (NOTICE[zoho] ?? null) : null}
+        />
+      )}
 
       <nav aria-label="Filter conversations" className="mt-6 flex gap-1 overflow-x-auto rounded-full border border-duv-line bg-white p-1 sm:inline-flex">
         {TABS.map((t) => (
