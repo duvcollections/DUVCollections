@@ -24,7 +24,7 @@ export default async function EbayPage() {
 
       <ImportPanel defaultSeller={seller} />
 
-      <section className="rounded-2xl border border-duv-line bg-white p-6">
+      <section className="rounded-2xl border border-duv-line bg-white shadow-card p-6">
         <h2 className="font-display text-[15px] font-extrabold tracking-tight">Before this works</h2>
         <ol className="mt-3 space-y-2 text-[13.5px] leading-relaxed text-duv-muted">
           <li>

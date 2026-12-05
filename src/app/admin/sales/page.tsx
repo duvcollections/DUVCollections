@@ -81,7 +81,7 @@ export default async function Sales() {
 
       <ul className="mt-7 grid gap-4 md:grid-cols-3">
         {windows.map((w) => (
-          <li key={w.label} className="rounded-2xl border border-duv-line bg-white p-6">
+          <li key={w.label} className="rounded-2xl border border-duv-line bg-white shadow-card p-6">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-duv-faint-ink">{w.label}</p>
             <p className="mt-3 font-display text-[30px] font-extrabold leading-none tabular-nums">
               {money(w.revenue)}
@@ -97,7 +97,7 @@ export default async function Sales() {
         ))}
       </ul>
 
-      <p className="mt-5 rounded-2xl border border-duv-line bg-white px-5 py-4 text-[13.5px] text-duv-muted">
+      <p className="mt-5 rounded-2xl border border-duv-line bg-white shadow-card px-5 py-4 text-[13.5px] text-duv-muted">
         Sales tax shown is money you are holding for the State of Texas, not profit. Set it aside
         before you spend against these numbers.
       </p>
@@ -105,11 +105,11 @@ export default async function Sales() {
       <section className="mt-10">
         <h2 className="font-display text-xl font-extrabold tracking-tight">Best sellers</h2>
         {top.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-duv-line bg-white p-8 text-center text-[14.5px] text-duv-muted">
+          <p className="mt-4 rounded-2xl border border-duv-line bg-white shadow-card p-8 text-center text-[14.5px] text-duv-muted">
             No sales yet.
           </p>
         ) : (
-          <ul className="mt-4 divide-y divide-duv-line overflow-hidden rounded-2xl border border-duv-line bg-white">
+          <ul className="mt-4 divide-y divide-duv-line overflow-hidden rounded-2xl border border-duv-line bg-white shadow-card">
             {top.map((t) => (
               <li key={t.title} className="px-5 py-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-3">

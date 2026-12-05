@@ -60,15 +60,14 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
         )}
         <span className="text-[13.5px] text-duv-muted">
           {new Date(o.created * 1000).toLocaleString("en-US", {
-            dateStyle: "medium", timeStyle: "short",
-          })}
+            dateStyle: "medium", timeStyle: "short", timeZone: "America/Chicago" })}
         </span>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.3fr_1fr] lg:items-start">
         <div className="space-y-6">
           {/* ---- packing list ---- */}
-          <div className="rounded-2xl border border-duv-line bg-white p-6">
+          <div className="rounded-2xl border border-duv-line bg-white shadow-card p-6">
             <h2 className="font-display text-lg font-extrabold tracking-tight">Pack this</h2>
             <ul className="mt-4 divide-y divide-duv-line">
               {o.items.map((i, n) => (
@@ -93,7 +92,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
 
         <div className="space-y-6">
           {/* ---- ship to ---- */}
-          <div className="rounded-2xl border border-duv-line bg-white p-6">
+          <div className="rounded-2xl border border-duv-line bg-white shadow-card p-6">
             <h2 className="text-[11px] font-bold uppercase tracking-[0.15em] text-duv-faint-ink">Ship to</h2>
             <address className="mt-3 text-[14.5px] not-italic leading-relaxed">
               <strong className="block">{o.name ?? "—"}</strong>
@@ -117,7 +116,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           </div>
 
           {o.tracking && (
-            <div className="rounded-2xl border border-duv-line bg-white p-6">
+            <div className="rounded-2xl border border-duv-line bg-white shadow-card p-6">
               <h2 className="text-[11px] font-bold uppercase tracking-[0.15em] text-duv-faint-ink">Tracking</h2>
               <p className="mt-2 text-[13px] text-duv-muted">{o.carrier}</p>
               <p className="mt-1 break-all font-mono text-[15px] font-bold">{o.tracking}</p>
@@ -157,13 +156,13 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
               )}
               {o.shippedAt && (
                 <p className="mt-3 text-[12.5px] text-duv-faint-ink">
-                  Marked shipped {new Date(o.shippedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
+                  Marked shipped {new Date(o.shippedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Chicago" })}
                 </p>
               )}
             </div>
           )}
 
-          <div className="rounded-2xl border border-duv-line bg-white p-6">
+          <div className="rounded-2xl border border-duv-line bg-white shadow-card p-6">
             <h2 className="text-[11px] font-bold uppercase tracking-[0.15em] text-duv-faint-ink">In Stripe</h2>
             <p className="mt-2 break-all font-mono text-[12px] text-duv-muted">{o.id}</p>
             <p className="mt-3 text-[13px] leading-relaxed text-duv-muted">

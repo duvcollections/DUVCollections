@@ -25,7 +25,7 @@ export function ParcelsPerDay({ days }: { days: DayBucket[] }) {
   const total = days.reduce((n, d) => n + d.parcels, 0);
 
   return (
-    <figure className="m-0 flex flex-col rounded-2xl border border-duv-line bg-white p-6">
+    <figure className="m-0 flex flex-col rounded-2xl border border-duv-line bg-white shadow-card p-6">
       <figcaption className="mb-1 font-display text-[15px] font-extrabold tracking-tight">
         Parcels shipped
       </figcaption>
@@ -76,7 +76,7 @@ export function CarrierSplit({ carriers }: { carriers: CarrierSlice[] }) {
   const total = carriers.reduce((n, c) => n + c.parcels, 0);
 
   return (
-    <figure className="m-0 rounded-2xl border border-duv-line bg-white p-6">
+    <figure className="m-0 rounded-2xl border border-duv-line bg-white shadow-card p-6">
       <figcaption className="mb-1 font-display text-[15px] font-extrabold tracking-tight">
         Carrier split
       </figcaption>
@@ -157,7 +157,7 @@ export function StatTile({
   const rule =
     tone === "attention" ? "#e34948" : tone === "good" ? "#1baf7a" : SERIES[0];
   return (
-    <div className="rounded-2xl border border-duv-line bg-white p-5">
+    <div className="rounded-2xl border border-duv-line bg-white shadow-card p-5">
       <span className="block h-1 w-8 rounded-full" style={{ background: rule }} aria-hidden="true" />
       <p className="mt-3 font-display text-[30px] font-extrabold leading-none tracking-[-0.02em]">
         {value}

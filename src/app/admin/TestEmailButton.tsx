@@ -24,7 +24,7 @@ export function TestEmailButton({ to }: { to: string }) {
   }
 
   return (
-    <div className="rounded-2xl border border-duv-line bg-white p-6">
+    <div className="rounded-2xl border border-duv-line bg-white shadow-card p-6">
       <h2 className="font-display text-lg font-extrabold tracking-tight">Check email is working</h2>
       <p className="mt-1.5 max-w-[62ch] text-[13.5px] leading-relaxed text-duv-muted">
         Sends the real shipping email to <strong className="text-duv-plum">{to}</strong> with

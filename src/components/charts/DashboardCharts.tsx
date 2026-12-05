@@ -14,9 +14,9 @@ import { money } from "@/lib/site";
  * That is the required relief, not a stylistic choice.
  */
 
-const SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"] as const;
-const INK_MUTED = "#6F5A96";
-const RULE = "#EFE6EF";
+const SERIES = ["#6246ff", "#ff4f6e", "#0e9fb8", "#e0a100"] as const;
+const INK_MUTED = "#5b5775";
+const RULE = "#e6e2ef";
 const GOOD = "#117c38";
 const BAD = "#c0332f";
 
@@ -69,7 +69,7 @@ export function StatCard({
   invert?: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-duv-line bg-white p-5">
+    <div className="rounded-2xl border border-duv-line bg-white shadow-card p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <p className="text-[13px] font-semibold text-duv-muted">{label}</p>
         <span
@@ -78,7 +78,7 @@ export function StatCard({
           aria-hidden="true"
         />
       </div>
-      <p className="mt-2.5 font-display text-[30px] font-extrabold leading-none tracking-[-0.025em] tabular-nums">
+      <p className="mt-2.5 font-display text-[22px] sm:text-[30px] font-extrabold leading-none tracking-[-0.025em] tabular-nums">
         {value}
       </p>
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -140,7 +140,7 @@ export function RevenueTrend({ series }: { series: DayPoint[] }) {
   const labelEvery = Math.max(1, Math.round(series.length / 6));
 
   return (
-    <figure className="m-0 rounded-2xl border border-duv-line bg-white p-6">
+    <figure className="m-0 rounded-2xl border border-duv-line bg-white shadow-card p-6">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-3">
         <span className="font-display text-[15px] font-extrabold tracking-tight">
           Revenue per day
@@ -181,7 +181,7 @@ export function RevenueTrend({ series }: { series: DayPoint[] }) {
                 textAnchor={i === lastIdx ? "end" : "middle"}
                 fontSize="11.5"
                 fontWeight="700"
-                fill="#2E1065"
+                fill="#0f0d1f"
               >
                 {money(series[i].revenue)}
               </text>
@@ -224,7 +224,7 @@ export function OrdersPerDay({ series }: { series: DayPoint[] }) {
   const total = series.reduce((n, d) => n + d.orders, 0);
 
   return (
-    <figure className="m-0 rounded-2xl border border-duv-line bg-white p-6">
+    <figure className="m-0 rounded-2xl border border-duv-line bg-white shadow-card p-6">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-3">
         <span className="font-display text-[15px] font-extrabold tracking-tight">Orders per day</span>
         <span className="text-[13px] text-duv-muted">{total} in this period</span>
@@ -270,7 +270,7 @@ export function MoneySplit({ split }: { split: RevenueSplit[] }) {
 
   if (total <= 0) {
     return (
-      <figure className="m-0 rounded-2xl border border-duv-line bg-white p-6">
+      <figure className="m-0 rounded-2xl border border-duv-line bg-white shadow-card p-6">
         <figcaption className="font-display text-[15px] font-extrabold tracking-tight">
           Where the money sits
         </figcaption>
@@ -282,7 +282,7 @@ export function MoneySplit({ split }: { split: RevenueSplit[] }) {
   }
 
   return (
-    <figure className="m-0 rounded-2xl border border-duv-line bg-white p-6">
+    <figure className="m-0 rounded-2xl border border-duv-line bg-white shadow-card p-6">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-3">
         <span className="font-display text-[15px] font-extrabold tracking-tight">
           Where the money sits

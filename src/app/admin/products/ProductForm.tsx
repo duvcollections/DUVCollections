@@ -124,7 +124,7 @@ export function ProductForm({ product }: { product?: Product }) {
 
   return (
     <form onSubmit={save} className="space-y-6">
-      <div className="rounded-2xl border border-duv-line bg-white p-6">
+      <div className="rounded-2xl border border-duv-line bg-white shadow-card p-6">
         <h2 className="font-display text-lg font-extrabold tracking-tight">Basics</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <Field label="SKU" hint={isNew ? "Letters, numbers and dashes. Can't be changed later." : "Fixed once created."}>
@@ -157,7 +157,7 @@ export function ProductForm({ product }: { product?: Product }) {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-duv-line bg-white p-6">
+      <div className="rounded-2xl border border-duv-line bg-white shadow-card p-6">
         <h2 className="font-display text-lg font-extrabold tracking-tight">Description</h2>
         <div className="mt-5 space-y-4">
           <Field label="Lead paragraph">
@@ -175,7 +175,7 @@ export function ProductForm({ product }: { product?: Product }) {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-duv-line bg-white p-6">
+      <div className="rounded-2xl border border-duv-line bg-white shadow-card p-6">
         <h2 className="font-display text-lg font-extrabold tracking-tight">Inventory</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Stock" hint="Blank = not counted">

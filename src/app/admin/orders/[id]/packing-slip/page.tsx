@@ -1,3 +1,4 @@
+import { Logo } from "@/components/Mark";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isAdmin } from "@/lib/access";
@@ -50,7 +51,7 @@ export default async function PackingSlipPage({
       <article className="mx-auto max-w-[7.5in] bg-white p-10 text-duv-plum print:max-w-none print:p-0">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b-2 border-duv-plum pb-6">
           <div>
-            <p className="font-display text-2xl font-extrabold tracking-[-0.02em]">{site.name}</p>
+            <Logo />
             <p className="mt-1 text-[13px] text-duv-muted">{site.legalName}</p>
             <p className="mt-0.5 text-[13px] text-duv-muted">{site.contact.support}</p>
           </div>
@@ -64,8 +65,7 @@ export default async function PackingSlipPage({
               {new Date(order.created * 1000).toLocaleDateString("en-US", {
                 year: "numeric",
                 month: "long",
-                day: "numeric",
-              })}
+                day: "numeric", timeZone: "America/Chicago" })}
             </p>
           </div>
         </header>

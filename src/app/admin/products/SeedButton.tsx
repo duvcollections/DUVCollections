@@ -10,7 +10,7 @@ export function SeedButton({ count }: { count: number }) {
   const [msg, setMsg] = useState<string | null>(null);
 
   return (
-    <div className="mt-6 rounded-2xl border border-duv-line bg-white p-5">
+    <div className="mt-6 rounded-2xl border border-duv-line bg-white shadow-card p-5">
       <p className="text-[13.5px] text-duv-muted">
         Database connected. If the catalogue is empty, load the {count} bundled products into it.
         Existing products are never overwritten.

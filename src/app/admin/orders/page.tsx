@@ -78,11 +78,31 @@ export default async function Orders({
       </div>
 
       {filtered.length === 0 ? (
-        <p className="mt-6 rounded-2xl border border-duv-line bg-white p-10 text-center text-[14.5px] text-duv-muted">
+        <p className="mt-6 rounded-2xl border border-duv-line bg-white shadow-card p-10 text-center text-[14.5px] text-duv-muted">
           No orders here yet.
         </p>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-duv-line bg-white">
+        <>
+        <ul className="mt-6 divide-y divide-duv-line overflow-hidden rounded-2xl border border-duv-line bg-white shadow-card md:hidden">
+          {filtered.map((o) => (
+            <li key={o.id}>
+              <Link href={`/admin/orders/${o.id}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-duv-shell">
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className="font-mono text-[12.5px] font-bold text-duv-violet">{o.ref}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[o.status]}`}>
+                      {LABEL[o.status] ?? o.status}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 block truncate text-[14px] font-semibold">{o.name ?? o.email}</span>
+                  <span className="block text-[12px] text-duv-faint-ink">{placed(o.created)}</span>
+                </span>
+                <span className="shrink-0 font-display text-[15px] font-extrabold tabular-nums">{money(o.total)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 hidden overflow-x-auto rounded-2xl border border-duv-line bg-white shadow-card md:block">
           <table className="w-full min-w-[720px] text-[14px]">
             <thead>
               <tr className="border-b border-duv-line text-left text-[11px] uppercase tracking-[0.12em] text-duv-faint-ink">
@@ -106,9 +126,7 @@ export default async function Orders({
                     <span className="block text-[12.5px] text-duv-muted">{o.email}</span>
                   </td>
                   <td className="px-5 py-4 text-[13px] text-duv-muted">
-                    {new Date(o.created * 1000).toLocaleString("en-US", {
-                      month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
-                    })}
+                    {placed(o.created)}
                   </td>
                   <td className="px-5 py-4">
                     <span className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${TONE[o.status]}`}>
@@ -123,7 +141,19 @@ export default async function Orders({
             </tbody>
           </table>
         </div>
+        </>
       )}
     </>
   );
+}
+
+/** Shown in the store's own time zone, not the server's (UTC). */
+function placed(created: number) {
+  return new Date(created * 1000).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "America/Chicago",
+  });
 }

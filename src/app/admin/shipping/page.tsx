@@ -110,7 +110,7 @@ export default async function Shipping() {
         </p>
 
         {s.waiting.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-duv-line bg-white p-8 text-center text-[14.5px] text-duv-muted">
+          <p className="mt-4 rounded-2xl border border-duv-line bg-white shadow-card p-8 text-center text-[14.5px] text-duv-muted">
             Nothing waiting for a label. Every paid order has shipped.
           </p>
         ) : (
@@ -119,7 +119,7 @@ export default async function Shipping() {
               const oz = weightForOrder(o, products);
               const a = o.address;
               return (
-                <li key={o.id} className="rounded-2xl border border-duv-line bg-white p-5">
+                <li key={o.id} className="rounded-2xl border border-duv-line bg-white shadow-card p-5">
                   <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                     <Link href={`/admin/orders/${o.id}`} className="font-mono text-[14px] font-bold text-duv-violet hover:text-duv-pink-ink">
                       {o.ref}
@@ -162,7 +162,7 @@ export default async function Shipping() {
           <p className="mt-1 text-[13.5px] text-duv-muted">
             Delivery normally takes {site.policy.deliveryEstimate}.
           </p>
-          <ul className="mt-4 divide-y divide-duv-line overflow-hidden rounded-2xl border border-duv-line bg-white">
+          <ul className="mt-4 divide-y divide-duv-line overflow-hidden rounded-2xl border border-duv-line bg-white shadow-card">
             {s.inTransit.slice(0, 15).map((o) => {
               const url = o.carrier && o.tracking ? trackingUrl(o.carrier, o.tracking) : null;
               return (
@@ -208,7 +208,7 @@ export default async function Shipping() {
           labels there, paste the tracking export back.
         </p>
 
-        <div className="mt-4 rounded-2xl border border-duv-line bg-white p-6">
+        <div className="mt-4 rounded-2xl border border-duv-line bg-white shadow-card p-6">
           <h3 className="font-display text-[15px] font-extrabold tracking-tight">
             1. Send the addresses out
           </h3>

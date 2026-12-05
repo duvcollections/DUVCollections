@@ -1,3 +1,4 @@
+import { photoUrls } from "@/components/ProductImage";
 import Link from "next/link";
 import { allProducts, availability, categories, subcategoryLabels } from "@/lib/catalog";
 import { dbAvailable } from "@/lib/db";
@@ -55,7 +56,7 @@ export default async function Products({
       )}
 
       {needsAttention.length > 0 && (
-        <p className="mt-6 rounded-2xl border border-duv-line bg-white px-5 py-4 text-[13.5px]">
+        <p className="mt-6 rounded-2xl border border-duv-line bg-white shadow-card px-5 py-4 text-[13.5px]">
           <strong className="text-duv-coral">{needsAttention.length}</strong>{" "}
           <span className="text-duv-muted">product(s) low or out of stock —</span>{" "}
           {needsAttention.slice(0, 6).map((p) => (
@@ -70,7 +71,7 @@ export default async function Products({
       <form className="mt-6 flex flex-wrap gap-2" action="/admin/products">
         <input
           name="q" defaultValue={q} placeholder="Search title or SKU…"
-          className="w-56 rounded-full border border-duv-line bg-white px-4 py-2 text-[13.5px] focus:border-duv-violet focus:outline-none"
+          className="w-full rounded-full border sm:w-56 border-duv-line bg-white px-4 py-2 text-[13.5px] focus:border-duv-violet focus:outline-none"
         />
         <select name="cat" defaultValue={cat ?? ""} className="rounded-full border border-duv-line bg-white px-4 py-2 text-[13.5px]">
           <option value="">All categories</option>
@@ -87,11 +88,32 @@ export default async function Products({
 
       <p className="mt-4 text-[13px] text-duv-muted">{rows.length} product(s)</p>
 
-      <div className="mt-3 overflow-x-auto rounded-2xl border border-duv-line bg-white">
+      {/* Phones: a tappable card list. Desktop: the full table. */}
+      <ul className="mt-3 divide-y divide-duv-line overflow-hidden rounded-2xl border border-duv-line bg-white shadow-card md:hidden">
+        {rows.map((p) => {
+          const av = availability(p);
+          return (
+            <li key={p.sku}>
+              <Link href={`/admin/products/${p.sku}`} className="flex items-center gap-3 px-4 py-3 active:bg-duv-shell">
+                <Thumb sku={p.sku} images={p.images} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-semibold">{p.title}</span>
+                  <span className="block font-mono text-[11.5px] text-duv-faint-ink">{p.sku}</span>
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className="block text-[14px] font-bold tabular-nums">{money(p.price)}</span>
+                  <StockLabel stock={p.stock} av={av} />
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="mt-3 hidden overflow-x-auto rounded-2xl border border-duv-line bg-white shadow-card md:block">
         <table className="w-full min-w-[760px] text-[14px]">
           <thead>
             <tr className="border-b border-duv-line text-left text-[11px] uppercase tracking-[0.12em] text-duv-faint">
-              <th className="px-5 py-3.5 font-bold">SKU</th>
               <th className="px-5 py-3.5 font-bold">Product</th>
               <th className="px-5 py-3.5 font-bold">Type</th>
               <th className="px-5 py-3.5 text-right font-bold">Price</th>
@@ -103,27 +125,24 @@ export default async function Products({
               const av = availability(p);
               return (
                 <tr key={p.sku} className="hover:bg-duv-shell">
-                  <td className="px-5 py-3.5">
-                    <Link href={`/admin/products/${p.sku}`} className="font-mono text-[12.5px] font-bold text-duv-violet">
-                      {p.sku}
+                  <td className="px-5 py-3">
+                    <Link href={`/admin/products/${p.sku}`} className="flex items-center gap-3">
+                      <Thumb sku={p.sku} images={p.images} />
+                      <span className="min-w-0">
+                        <span className="block font-semibold text-duv-plum hover:text-duv-violet">
+                          {p.title}
+                          {p.wholesale && <span className="ml-2 rounded-full bg-duv-violet/12 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-duv-violet">Lot</span>}
+                        </span>
+                        <span className="block font-mono text-[11.5px] text-duv-faint-ink">{p.sku}</span>
+                      </span>
                     </Link>
                   </td>
-                  <td className="px-5 py-3.5">
-                    <span className="font-semibold">{p.title}</span>
-                    {p.wholesale && <span className="ml-2 rounded-full bg-duv-violet/12 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-duv-violet">Lot</span>}
-                  </td>
-                  <td className="px-5 py-3.5 text-[13px] text-duv-muted">
+                  <td className="px-5 py-3 text-[13px] text-duv-muted">
                     {subcategoryLabels[p.subcategory] ?? p.subcategory}
                   </td>
-                  <td className="px-5 py-3.5 text-right tabular-nums">{money(p.price)}</td>
-                  <td className="px-5 py-3.5 text-right">
-                    {p.stock === null ? (
-                      <span className="text-[12.5px] text-duv-faint">not counted</span>
-                    ) : (
-                      <span className={`font-bold tabular-nums ${
-                        av === "out-of-stock" ? "text-duv-red" : av === "low-stock" ? "text-duv-coral" : "text-duv-green"
-                      }`}>{p.stock}</span>
-                    )}
+                  <td className="px-5 py-3 text-right tabular-nums">{money(p.price)}</td>
+                  <td className="px-5 py-3 text-right">
+                    <StockLabel stock={p.stock} av={av} />
                   </td>
                 </tr>
               );
@@ -132,5 +151,31 @@ export default async function Products({
         </table>
       </div>
     </>
+  );
+}
+
+function Thumb({ sku, images }: { sku: string; images?: string[] }) {
+  const full = photoUrls(sku, images)[0];
+  const src = full?.startsWith("/products/") ? full.replace(/\.webp$/, "-sm.webp") : full;
+  return src ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg bg-mist object-cover" />
+  ) : (
+    <span className="h-11 w-11 shrink-0 rounded-lg bg-mist" aria-hidden />
+  );
+}
+
+function StockLabel({ stock, av }: { stock: number | null; av: ReturnType<typeof availability> }) {
+  if (stock === null) return <span className="text-[12px] text-duv-faint-ink">not counted</span>;
+  const cls =
+    av === "out-of-stock"
+      ? "bg-flame/15 text-flame-ink"
+      : av === "low-stock"
+        ? "bg-gold/30 text-duv-plum"
+        : "bg-duv-mint/30 text-duv-green-ink";
+  return (
+    <span className={`inline-block rounded-full px-2 py-0.5 text-[11.5px] font-bold tabular-nums ${cls}`}>
+      {av === "out-of-stock" ? "Sold out" : `${stock} in stock`}
+    </span>
   );
 }

@@ -147,7 +147,7 @@ export function ImportPanel({ defaultSeller }: { defaultSeller: string }) {
               { label: "Matched to a SKU", value: String(result.matched.length) },
               { label: "No match yet", value: String(result.unmatched.length) },
             ].map((s) => (
-              <div key={s.label} className="rounded-2xl border border-duv-line bg-white p-5">
+              <div key={s.label} className="rounded-2xl border border-duv-line bg-white shadow-card p-5">
                 <p className="font-display text-[28px] font-extrabold leading-none tabular-nums">
                   {s.value}
                 </p>

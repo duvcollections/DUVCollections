@@ -78,7 +78,7 @@ export function ShipForm({
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-duv-line bg-white p-6">
+    <form onSubmit={submit} className="rounded-2xl border border-duv-line bg-white shadow-card p-6">
       <h2 className="font-display text-lg font-extrabold tracking-tight">
         {initialTracking ? "Update tracking" : "Mark as shipped"}
       </h2>

@@ -196,7 +196,7 @@ export default async function CustomersPage() {
         Customers are grouped by the email used at checkout — the only identity a guest checkout
         gives us. Someone ordering under two addresses counts twice, so these figures understate
         loyalty rather than overstating it. Read from the last {orders.length} orders in Stripe
-        as of {new Date(now * 1000).toLocaleDateString("en-US", { dateStyle: "medium" })}.
+        as of {new Date(now * 1000).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "America/Chicago" })}.
       </p>
     </div>
   );

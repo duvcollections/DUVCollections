@@ -47,7 +47,7 @@ export function ImportTracking() {
   const failed = outcomes?.filter((o) => !o.ok).length ?? 0;
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-duv-line bg-white p-6">
+    <form onSubmit={submit} className="rounded-2xl border border-duv-line bg-white shadow-card p-6">
       <h3 className="font-display text-[15px] font-extrabold tracking-tight">
         2. Bring the tracking numbers back
       </h3>

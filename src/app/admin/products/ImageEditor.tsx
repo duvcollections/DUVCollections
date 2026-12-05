@@ -88,7 +88,7 @@ export function ImageEditor({
   };
 
   return (
-    <div className="rounded-2xl border border-duv-line bg-white p-5">
+    <div className="rounded-2xl border border-duv-line bg-white shadow-card p-5">
       <h3 className="text-[13px] font-bold text-duv-plum">Photos</h3>
       <p className="mt-1 text-[12.5px] leading-relaxed text-duv-faint-ink">
         The first image is the one shown on the shop tile and sent to Google. Drag order with

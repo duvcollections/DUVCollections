@@ -132,7 +132,7 @@ export default async function ChannelsPage() {
         ))}
       </div>
 
-      <section className="rounded-2xl border border-duv-line bg-white p-6">
+      <section className="rounded-2xl border border-duv-line bg-white shadow-card p-6">
         <h2 className="font-display text-[15px] font-extrabold tracking-tight">
           Before you connect anything
         </h2>
