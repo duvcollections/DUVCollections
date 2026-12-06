@@ -386,7 +386,7 @@ export async function HomeView({
                   n: 100,
                   suffix: "%",
                   label: "positive feedback",
-                  note: "Across every one of those orders.",
+                  note: "On eBay over the last 12 months.",
                   bg: "bg-lime",
                   fg: "text-ink",
                   sub: "text-ink/70",
