@@ -1,3 +1,4 @@
+import { site } from "@/lib/site";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/PageHeader";
@@ -59,7 +60,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
       <PageHeader eyebrow={`${all.length} products`} title={c.name} lede={c.long}>
         <div className="mt-8 flex flex-wrap gap-2.5 text-[13px] font-semibold text-white/85">
           <span className="rounded-full bg-white/8 px-3.5 py-1.5 ring-1 ring-white/12">Ships from Texas</span>
-          <span className="rounded-full bg-white/8 px-3.5 py-1.5 ring-1 ring-white/12">30-day returns</span>
+          <span className="rounded-full bg-white/8 px-3.5 py-1.5 ring-1 ring-white/12">{site.policy.returnWindowDays}-day returns</span>
           <span className="rounded-full bg-white/8 px-3.5 py-1.5 ring-1 ring-white/12">Secure checkout</span>
         </div>
       </PageHeader>

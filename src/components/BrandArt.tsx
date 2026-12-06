@@ -186,8 +186,7 @@ export function CategoryArt({ id, className = "" }: { id: string; className?: st
       return <JewelryArt className={className} />;
     case "eyewear":
       return <EyewearArt className={className} />;
-    case "mens-tshirts":
-    case "fan-gear":
+    case "mens":
       return <TshirtArt className={className} />;
     default:
       return <PrintingArt className={className} />;

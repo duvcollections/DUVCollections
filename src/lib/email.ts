@@ -75,7 +75,9 @@ function shell(opts: {
               <span style="color:${INK.line}"> &nbsp;·&nbsp; </span>
               <a href="${site.url}/shop/jewelry" style="color:${INK.link};text-decoration:none">Jewelry</a>
               <span style="color:${INK.line}"> &nbsp;·&nbsp; </span>
-              <a href="${site.url}/shop/eyewear" style="color:${INK.link};text-decoration:none">Eyewear</a>
+              <a href="${site.url}/shop/mens" style="color:${INK.link};text-decoration:none">Men's</a>
+              <span style="color:${INK.line}"> &nbsp;·&nbsp; </span>
+              <a href="${site.url}/shop" style="color:${INK.link};text-decoration:none">Shop all</a>
               <span style="color:${INK.line}"> &nbsp;·&nbsp; </span>
               <a href="${site.url}/custom-printing" style="color:${INK.link};text-decoration:none">Custom printing</a>
             </p>

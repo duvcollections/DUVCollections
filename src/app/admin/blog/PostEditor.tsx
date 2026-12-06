@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Post } from "@/lib/blog";
 
-const TAGS = ["Guides", "Printing", "Jewelry", "World Cup", "News"];
+const TAGS = ["Guides", "Printing", "Jewelry", "Men's", "Style", "News"];
 
 export function PostEditor({ post }: { post: Post | null }) {
   const router = useRouter();

@@ -78,7 +78,7 @@ export function availability(p: Product): Availability {
   return "in-stock";
 }
 
-export type CategoryId = "printing-supplies" | "jewelry" | "eyewear" | "fan-gear" | "mens-tshirts";
+export type CategoryId = "printing-supplies" | "jewelry" | "eyewear" | "mens";
 
 import { getDb } from "@/lib/db";
 
@@ -209,11 +209,10 @@ export const categories = [
     id: "printing-supplies" as const,
     name: "Printing Supplies",
     short: "Printing",
-    blurb: "DTF film, pigment ink, hot-melt powder, transfer paper and vinyl.",
+    blurb: "DTF film and ink, heat transfer papers, vinyl and printing materials.",
     long:
-      "Everything that goes through the printer and the press. We stock what we use ourselves, " +
-      "which is why the range is narrow — these are the films, inks and powders that behave " +
-      "predictably run after run.",
+      "DTF film, ink and powder, heat transfer papers, vinyl and other printing materials — " +
+      "everything that goes through the printer and the press, tested in our own press room.",
     tint: "var(--color-tint-printing)",
     accent: "var(--color-duv-cyan)",
   },
@@ -229,25 +228,13 @@ export const categories = [
     accent: "var(--color-duv-amber)",
   },
   {
-    id: "fan-gear" as const,
-    name: "World Cup 2026",
-    short: "World Cup",
-    blurb: "Officially licensed FIFA World Cup 2026 caps and keychains, including Dallas host city editions.",
+    id: "mens" as const,
+    name: "Men's Collection",
+    short: "Men's",
+    blurb: "Caps, tees and everyday accessories for men.",
     long:
-      "FIFA World Cup 2026 merchandise — flat-bill caps and keychains, with Dallas host city editions. " +
-      "Every piece is brand new, and the licensed items carry their FIFA authenticity stickers or tags.",
-    tint: "var(--color-tint-gifts)",
-    accent: "var(--color-duv-pink)",
-  },
-  {
-    id: "mens-tshirts" as const,
-    name: "Men's T-Shirts",
-    short: "T-Shirts",
-    blurb: "Blank and printed tees — the canvas for everything else we sell.",
-    long:
-      "Cotton tees ready to press, and finished designs pulled from our own artwork. The blanks " +
-      "are chosen for how they take a transfer: tight weave, no surface treatment, and a weight " +
-      "that survives a hot press without going thin at the shoulders.",
+      "Caps, T-shirts and everyday accessories for men — brand new, photographed as they ship, " +
+      "and sent from Texas with the rest of your order.",
     tint: "var(--color-tint-apparel)",
     accent: "var(--color-duv-violet)",
   },
@@ -280,6 +267,8 @@ export const subcategoryLabels: Record<string, string> = {
   sunglasses: "Sunglasses",
   caps: "Caps",
   keychains: "Keychains",
+  "t-shirts": "T-Shirts",
+  accessories: "Accessories",
 };
 
 export const getCategory = (id: string) => categories.find((c) => c.id === id);

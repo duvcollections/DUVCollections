@@ -13,7 +13,7 @@
 export const site = {
   name: "DUV Collections",
   legalName: "DUV Prints and Gifts USA LLC",
-  tagline: "Printing supplies, jewelry and gifts — shipped from the USA",
+  tagline: "All kinds of products, one trusted US store",
   url: "https://duvcollections.com",
   founded: "2023",
 
@@ -65,7 +65,7 @@ export const site = {
     freeShippingMaxOz: 32,
     handlingDays: "1–2 business days",
     deliveryEstimate: "3–7 business days after dispatch",
-    returnWindowDays: 30,
+    returnWindowDays: 15,
     returnShippingPaidBy: "customer" as const,
     customItemsFinalSale: true,
     /** Applied only to opened consumables we cannot resell — never to sealed stock. */

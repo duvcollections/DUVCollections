@@ -8,7 +8,7 @@ import { upsertProduct, setArchived, seedCatalogue, slugify, NoDatabase } from "
 import { checkImageUrl, MAX_IMAGES } from "@/lib/product-images";
 import { allProducts, type Product, type CategoryId } from "@/lib/catalog";
 
-const CATEGORIES = ["printing-supplies", "jewelry", "eyewear", "fan-gear"];
+const CATEGORIES = ["printing-supplies", "jewelry", "eyewear", "mens"];
 
 /** Parses "Name: value" lines into an object, ignoring blanks. */
 function parseSpecs(text: string): Record<string, string> {

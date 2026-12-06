@@ -6,7 +6,7 @@ import { getProducts, onSale, percentOff } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Sale",
-  description: "Current deals at DUV Collections — genuine markdowns on printing supplies, jewelry and more.",
+  description: "Current deals at DUV Collections — genuine markdowns across the whole store.",
   alternates: { canonical: "/sale" },
 };
 

@@ -7,7 +7,7 @@ import { Cover, niceDate } from "@/components/BlogBits";
 
 export const metadata: Metadata = {
   title: "Blog — guides and tips",
-  description: "Practical guides from DUV Collections: DTF printing, jewelry care, World Cup 2026 gear and more.",
+  description: "Practical guides from DUV Collections: DTF and heat transfer printing, jewelry care, style and more.",
   alternates: { canonical: "/blog" },
 };
 

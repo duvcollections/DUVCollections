@@ -75,7 +75,7 @@ export const DEFAULT_HOME: HomeConfig = {
   hero: {
     badge: "{count} products in stock · ships from Texas",
     headline: "Print it.\nWear it.\nGift it.",
-    sub: `DTF supplies that press clean, gold-plated jewelry that shines, and shades for every day — from a family-run US store with ${site.external.ebayOrders} happy orders behind it.`,
+    sub: `All kinds of products in one place — DTF and heat transfer papers, printing materials, jewelry, sunglasses, men's gear and more — from a family-run US store with ${site.external.ebayOrders} happy orders behind it.`,
     ctaLabel: "Shop all {count} products",
     ctaHref: "/shop",
     cta2Label: "Custom printing",
@@ -91,12 +91,12 @@ export const DEFAULT_HOME: HomeConfig = {
     "Family-run, ships from Texas",
   ],
   sections: [
-    { id: "categories", type: "categories", visible: true, eyebrow: "Shop by world", title: "Three shelves. Everything on them is in stock." },
+    { id: "categories", type: "categories", visible: true, eyebrow: "Shop by department", title: "Something for everyone. All of it in stock." },
     {
       id: "statement",
       type: "statement",
       visible: true,
-      text: `We only sell what we'd use ourselves — film that peels clean at the temperature it promises, gold plating priced honestly, and parcels that leave Texas within ${site.policy.handlingDays}.`,
+      text: `We only sell what we'd buy ourselves — real photos, honest prices, and parcels that leave Texas within ${site.policy.handlingDays}.`,
     },
     { id: "trending", type: "products", visible: true, eyebrow: "Trending now", title: "What everyone's adding to cart", source: "trending", skus: [] },
     {
@@ -114,8 +114,8 @@ export const DEFAULT_HOME: HomeConfig = {
       type: "why",
       visible: true,
       items: [
-        { t: "We run this stock ourselves", b: "The films and powders here are the ones in our own press room. When something stops behaving, it comes off the site." },
-        { t: "One order, one parcel", b: "Supplies and jewelry ship together from the same shelf in Texas — one tracking number instead of three." },
+        { t: "We check what we sell", b: "Every product is checked before it lists, and the printing supplies are the ones in our own press room. When something stops behaving, it comes off the site." },
+        { t: "One order, one parcel", b: "Everything ships together from the same shelf in Texas — one tracking number, whatever mix of products you order." },
         { t: "Priced for resale where it counts", b: "Wholesale lots are costed for a market stall or a counter. Single pieces are for gifting. Both are marked plainly." },
       ],
     },

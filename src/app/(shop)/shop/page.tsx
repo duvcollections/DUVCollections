@@ -33,7 +33,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Shop all products",
   description:
-    "The full DUV Collections catalogue — DTF supplies, heat transfer paper, gold-plated jewelry and sunglasses.",
+    "The full DUV Collections catalogue — printing supplies, jewelry, sunglasses, men's collection, gifts and more.",
 };
 
 export default async function ShopAll() {

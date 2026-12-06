@@ -21,4 +21,10 @@ const nextConfig: NextConfig = {
   },
 };
 
+nextConfig.redirects = async () => [
+  // The World Cup shelf became the Men's Collection (Dec 2026); keep old links working.
+  { source: "/shop/fan-gear", destination: "/shop/mens", permanent: true },
+  { source: "/shop/mens-tshirts", destination: "/shop/mens", permanent: true },
+];
+
 export default nextConfig;

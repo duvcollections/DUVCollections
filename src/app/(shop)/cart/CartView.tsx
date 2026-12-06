@@ -146,7 +146,7 @@ export function CartView() {
         <Mark className="mx-auto mb-5 h-16 w-16" />
         <p className="font-display text-3xl font-extrabold tracking-[-0.03em] text-ink">Your cart is empty</p>
         <p className="mx-auto mt-2 max-w-[42ch] text-[15px] text-duv-muted">
-          Nothing added yet. Have a look at the printing supplies or the jewelry shelves.
+          Nothing added yet. Have a look around the shop — there’s plenty to find.
         </p>
         <Link
           href="/shop"

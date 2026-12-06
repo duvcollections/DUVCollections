@@ -7,7 +7,7 @@ import { getProducts, visibleCategories } from "@/lib/catalog";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "DUV Prints and Gifts USA LLC — a family-run US supplier of DTF printing materials, custom printing, gold-plated jewelry and gifts.",
+    "DUV Prints and Gifts USA LLC — a family-run US online store selling all kinds of products, from DTF and heat transfer printing materials to jewelry, sunglasses and gifts.",
 };
 
 
@@ -48,14 +48,14 @@ export default async function About() {
         <div className="prose-duv max-w-none rounded-[28px] bg-white p-6 ring-1 ring-ink/8 sm:p-10">
           <h2>What we actually do</h2>
           <p>
-            Two things, and they are more related than they look. We supply the materials that
-            small print shops run through their presses — DTF film, pigment ink, hot-melt powder,
-            transfer paper, heat transfer vinyl. And we sell gold-plated jewelry and gift
-            articles, singly and in wholesale lots, to shops and market traders.
+            We sell all kinds of products, and the range keeps growing. It started with the
+            materials small print shops run through their presses — DTF film and ink, hot-melt
+            powder, heat transfer papers, vinyl and other printing materials — and grew into
+            jewelry, sunglasses, a men&rsquo;s collection, gifts and more, sold singly and in
+            wholesale lots.
           </p>
           <p>
-            The connection is that both are stock businesses where the person on the other end
-            needs the same thing: the item they ordered, when they were told it would arrive, at
+            Whatever the product, the person on the other end needs the same thing: the item they ordered, when they were told it would arrive, at
             the price they were quoted. That is a boring promise. It is also the one most online
             suppliers break.
           </p>

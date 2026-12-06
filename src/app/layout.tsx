@@ -35,8 +35,8 @@ export const metadata: Metadata = {
     template: `%s · ${site.name}`,
   },
   description:
-    "DTF transfer film, pigment ink and hot-melt powder, heat transfer paper, custom printing, " +
-    "gold-plated jewelry and sunglasses. Shipped from the USA by DUV Prints and Gifts USA LLC.",
+    "All kinds of products from one trusted US store: DTF and heat transfer papers and printing " +
+    "materials, jewelry, sunglasses, men's collection, gifts and more. Shipped from Texas by DUV Prints and Gifts USA LLC.",
   applicationName: site.name,
   openGraph: {
     type: "website",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: `${site.name} — ${site.tagline}`,
     description:
-      "DTF supplies, custom printing, gold-plated jewelry and gifts. Shipped from the USA.",
+      "All kinds of products — printing supplies, jewelry, sunglasses, men's collection, gifts and more. Shipped from the USA.",
   },
   icons: { icon: "/favicon.ico", apple: "/brand/icon/apple-touch-icon-180.png" },
   robots: { index: true, follow: true },

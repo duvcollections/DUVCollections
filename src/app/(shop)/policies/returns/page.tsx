@@ -5,7 +5,7 @@ import { site, money } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Returns & Refunds",
   description:
-    "30-day returns on unused items, defects always replaced free, and a plain explanation of what is and is not returnable.",
+    `${site.policy.returnWindowDays}-day returns on unused items, defects always replaced free, and a plain explanation of what is and is not returnable.`,
 };
 
 const P = site.policy;
