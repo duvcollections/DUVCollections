@@ -11,7 +11,7 @@ import { approvedReviews, publicName } from "@/lib/reviews";
 import { ProductGrid } from "@/components/ProductCard";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TrackView } from "@/components/TrackView";
-import { bySlug, getCategory, related, subcategoryLabels, availability, onSale, percentOff } from "@/lib/catalog";
+import { bySlug, getCategory, related, subLabel, availability, onSale, percentOff } from "@/lib/catalog";
 import { site, money } from "@/lib/site";
 import { quoteShipping } from "@/lib/shipping-rates";
 
@@ -73,7 +73,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const p = await bySlug(slug);
   if (!p) notFound();
 
-  const cat = getCategory(p.category)!;
+  const cat = (await getCategory(p.category)) ?? { id: p.category, name: subLabel(p.category), short: subLabel(p.category) };
   // Absolute URLs, whichever source they came from.
   const photos = photoUrls(p.sku, p.images);
   // This item on its own, priced exactly as checkout will price it: by
@@ -196,7 +196,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               href={`/shop/${p.category}`}
               className="rounded-full bg-ink px-3 py-1 text-[11.5px] font-bold uppercase tracking-[0.1em] text-white hover:bg-iris"
             >
-              {subcategoryLabels[p.subcategory] ?? p.subcategory}
+              {subLabel(p.subcategory)}
             </Link>
             {p.wholesale && (
               <span className="rounded-full bg-lime px-3 py-1 text-[11.5px] font-bold uppercase tracking-[0.1em] text-ink">

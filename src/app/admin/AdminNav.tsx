@@ -30,6 +30,7 @@ export const NAV_GROUPS: { title: string | null; items: Item[] }[] = [
     title: "Catalog",
     items: [
       { href: "/admin/products", label: "Products", icon: "tag" },
+      { href: "/admin/categories", label: "Categories", icon: "grid" },
       { href: "/admin/discounts", label: "Discounts", icon: "percent" },
       { href: "/admin/reviews", label: "Reviews", icon: "star" },
       { href: "/admin/homepage", label: "Homepage", icon: "layout" },
@@ -70,6 +71,7 @@ const ICONS = {
   layout: "M3 4h18v16H3zM3 9h18M9 9v11",
   pen: "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4",
   sync: "M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5",
+  grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
 } as const;
 
 function Icon({ name }: { name: keyof typeof ICONS }) {

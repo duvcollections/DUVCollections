@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ProductForm } from "../ProductForm";
+import { getCategories } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
-export default function NewProduct() {
+export default async function NewProduct() {
   return (
     <>
       <Link href="/admin/products" className="text-[13.5px] font-semibold text-duv-violet hover:text-duv-pink">
@@ -14,7 +15,7 @@ export default function NewProduct() {
         It goes live on the shop as soon as you save. The page URL is generated from the title.
       </p>
       <div className="mt-8 max-w-3xl">
-        <ProductForm />
+        <ProductForm categories={(await getCategories()).map((c) => ({ id: c.id, name: c.name }))} />
       </div>
     </>
   );

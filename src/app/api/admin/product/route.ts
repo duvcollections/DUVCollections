@@ -6,9 +6,8 @@ import { pushStockSafe } from "@/lib/ebay-sync";
 import { photoUrls } from "@/components/ProductImage";
 import { upsertProduct, setArchived, seedCatalogue, slugify, NoDatabase } from "@/lib/products-repo";
 import { checkImageUrl, MAX_IMAGES } from "@/lib/product-images";
-import { allProducts, type Product, type CategoryId } from "@/lib/catalog";
+import { allProducts, getCategories, type Product, type CategoryId } from "@/lib/catalog";
 
-const CATEGORIES = ["printing-supplies", "jewelry", "eyewear", "mens"];
 
 /** Parses "Name: value" lines into an object, ignoring blanks. */
 function parseSpecs(text: string): Record<string, string> {
@@ -80,7 +79,7 @@ export async function POST(req: NextRequest) {
       }
 
       const category = String(f.category ?? "");
-      if (!CATEGORIES.includes(category)) {
+      if (!(await getCategories()).some((c) => c.id === category)) {
         return NextResponse.json({ error: "Unknown category." }, { status: 400 });
       }
 

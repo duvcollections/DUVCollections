@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { bySku } from "@/lib/catalog";
 import { ProductForm } from "../ProductForm";
+import { getCategories } from "@/lib/catalog";
 import { isAdmin } from "@/lib/access";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +33,7 @@ export default async function EditProduct({ params }: { params: Promise<{ sku: s
         </Link>
       </p>
       <div className="mt-8 max-w-3xl">
-        <ProductForm product={product} />
+        <ProductForm product={product} categories={(await getCategories()).map((c) => ({ id: c.id, name: c.name }))} />
       </div>
     </>
   );

@@ -1,6 +1,6 @@
 import { photoUrls } from "@/components/ProductImage";
 import Link from "next/link";
-import { allProducts, availability, categories, subcategoryLabels } from "@/lib/catalog";
+import { allProducts, availability, getCategories, subLabel } from "@/lib/catalog";
 import { dbAvailable } from "@/lib/db";
 import { money } from "@/lib/site";
 import { SeedButton } from "./SeedButton";
@@ -75,7 +75,7 @@ export default async function Products({
         />
         <select name="cat" defaultValue={cat ?? ""} className="rounded-full border border-duv-line bg-white px-4 py-2 text-[13.5px]">
           <option value="">All categories</option>
-          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          {(await getCategories()).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select name="view" defaultValue={view ?? ""} className="rounded-full border border-duv-line bg-white px-4 py-2 text-[13.5px]">
           <option value="">Active</option>
@@ -138,7 +138,7 @@ export default async function Products({
                     </Link>
                   </td>
                   <td className="px-5 py-3 text-[13px] text-duv-muted">
-                    {subcategoryLabels[p.subcategory] ?? p.subcategory}
+                    {subLabel(p.subcategory)}
                   </td>
                   <td className="px-5 py-3 text-right tabular-nums">{money(p.price)}</td>
                   <td className="px-5 py-3 text-right">

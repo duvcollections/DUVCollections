@@ -21,7 +21,7 @@ import {
   getProducts,
   onSale,
   priceRange,
-  subcategoryLabels,
+  subLabel,
   visibleCategories,
   type Product,
 } from "@/lib/catalog";
@@ -286,7 +286,7 @@ export async function HomeView({
               slug: p.slug,
               title: p.title,
               price: money(p.price),
-              label: subcategoryLabels[p.subcategory] ?? p.subcategory,
+              label: subLabel(p.subcategory),
               points: p.highlights,
               front: ph[0],
               back: ph[1],

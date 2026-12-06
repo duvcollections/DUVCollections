@@ -4,7 +4,7 @@ import { Tilt } from "./Tilt";
 import { AddToCart } from "@/components/AddToCart";
 import { WishButton } from "@/components/WishButton";
 import { ProductImage, photoUrls } from "@/components/ProductImage";
-import { availability, onSale, percentOff, subcategoryLabels, type Product } from "@/lib/catalog";
+import { availability, onSale, percentOff, subLabel, type Product } from "@/lib/catalog";
 import { money } from "@/lib/site";
 
 /**
@@ -60,7 +60,7 @@ export function ProductTile({ p, className = "" }: { p: Product; className?: str
           )}
 
           <span className="pop absolute left-2.5 top-2.5 rounded-full bg-ink px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-white sm:left-3 sm:top-3 sm:px-3 sm:text-[11px]">
-            {subcategoryLabels[p.subcategory] ?? p.subcategory}
+            {subLabel(p.subcategory)}
           </span>
           {onSale(p) && (
             <span className="pop absolute right-2.5 top-2.5 rounded-full bg-flame px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-white sm:right-3 sm:top-3 sm:px-3 sm:text-[11px]">

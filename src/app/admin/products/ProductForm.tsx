@@ -5,12 +5,6 @@ import { useState } from "react";
 import { ImageEditor } from "./ImageEditor";
 import type { Product } from "@/lib/catalog";
 
-const CATEGORIES = [
-  { id: "printing-supplies", name: "Printing Supplies" },
-  { id: "jewelry", name: "Jewelry" },
-  { id: "eyewear", name: "Eyewear" },
-  { id: "mens", name: "Men's Collection" },
-];
 
 const ART = ["film-roll","film-sheet-gold","film-sheet-silver","powder","ink","paper","vinyl",
   "chain","pendant","earrings","bangle","ring","nosering","sunglasses","generic"];
@@ -33,7 +27,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 const input =
   "w-full rounded-xl border border-duv-line bg-white px-3.5 py-2.5 text-[14px] focus:border-duv-violet focus:outline-none";
 
-export function ProductForm({ product }: { product?: Product }) {
+export function ProductForm({ product, categories }: { product?: Product; categories: { id: string; name: string }[] }) {
   const router = useRouter();
   const isNew = !product;
   const [f, setF] = useState({
@@ -144,7 +138,7 @@ export function ProductForm({ product }: { product?: Product }) {
           </div>
           <Field label="Category">
             <select value={f.category} onChange={set("category")} className={input}>
-              {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </Field>
           <Field label="Type" hint="e.g. chains, pendants, film, transfer-paper">

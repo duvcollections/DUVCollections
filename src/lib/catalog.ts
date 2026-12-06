@@ -78,8 +78,10 @@ export function availability(p: Product): Availability {
   return "in-stock";
 }
 
-export type CategoryId = "printing-supplies" | "jewelry" | "eyewear" | "mens";
+/** A category's URL id (e.g. "printing-supplies"). Categories are managed in Admin → Categories. */
+export type CategoryId = string;
 
+import { cache } from "react";
 import { getDb } from "@/lib/db";
 
 /**
@@ -167,7 +169,7 @@ export async function subcategoriesOf(id: string) {
   return [...seen.entries()].map(([sid, count]) => ({
     id: sid,
     count,
-    label: subcategoryLabels[sid] ?? sid,
+    label: subLabel(sid),
   }));
 }
 
@@ -204,9 +206,36 @@ export const wholesaleItems = async () => (await getProducts()).filter((p) => p.
 /** The bundled seed, for the one place that can't await: client-side cart pricing. */
 export const seedProducts = seed;
 
-export const categories = [
+/** Colour pairs a category can use (Admin → Categories → Colour). */
+export const CATEGORY_THEMES = {
+  cyan: { label: "Cyan", tint: "var(--color-tint-printing)", accent: "var(--color-duv-cyan)" },
+  amber: { label: "Amber", tint: "var(--color-tint-jewelry)", accent: "var(--color-duv-amber)" },
+  pink: { label: "Pink", tint: "var(--color-tint-gifts)", accent: "var(--color-duv-pink)" },
+  violet: { label: "Violet", tint: "var(--color-tint-apparel)", accent: "var(--color-duv-violet)" },
+  coral: { label: "Coral", tint: "var(--color-tint-apparel)", accent: "var(--color-duv-coral)" },
+} as const;
+export type CategoryTheme = keyof typeof CATEGORY_THEMES;
+
+export type Category = {
+  id: CategoryId;
+  name: string;
+  short: string;
+  blurb: string;
+  long: string;
+  tint: string;
+  accent: string;
+  theme: CategoryTheme;
+  sort: number;
+  hidden: boolean;
+};
+
+/** The original four. Used until the categories table exists, and if the database is unreachable. */
+export const DEFAULT_CATEGORIES: Category[] = [
   {
-    id: "printing-supplies" as const,
+    id: "printing-supplies",
+    theme: "cyan",
+    sort: 0,
+    hidden: false,
     name: "Printing Supplies",
     short: "Printing",
     blurb: "DTF film and ink, heat transfer papers, vinyl and printing materials.",
@@ -217,7 +246,10 @@ export const categories = [
     accent: "var(--color-duv-cyan)",
   },
   {
-    id: "jewelry" as const,
+    id: "jewelry",
+    theme: "amber",
+    sort: 1,
+    hidden: false,
     name: "Jewelry",
     short: "Jewelry",
     blurb: "Gold-plated chains, pendants, earrings, bangles and rings.",
@@ -228,7 +260,10 @@ export const categories = [
     accent: "var(--color-duv-amber)",
   },
   {
-    id: "mens" as const,
+    id: "mens",
+    theme: "violet",
+    sort: 2,
+    hidden: false,
     name: "Men's Collection",
     short: "Men's",
     blurb: "Caps, tees and everyday accessories for men.",
@@ -239,7 +274,10 @@ export const categories = [
     accent: "var(--color-duv-violet)",
   },
   {
-    id: "eyewear" as const,
+    id: "eyewear",
+    theme: "coral",
+    sort: 3,
+    hidden: false,
     name: "Eyewear",
     short: "Eyewear",
     blurb: "Sunglasses for men and women, including UV400-rated frames.",
@@ -271,7 +309,46 @@ export const subcategoryLabels: Record<string, string> = {
   accessories: "Accessories",
 };
 
-export const getCategory = (id: string) => categories.find((c) => c.id === id);
+/** Static fallback for the few places that can't await (images, the 404 page). */
+export const categories = DEFAULT_CATEGORIES;
+
+type CatRow = { id: string; name: string; short: string; blurb: string; long: string; theme: string; sort: number; hidden: number };
+
+/** Every category, in display order (hidden ones included). One query per request. */
+export const getCategories = cache(async (): Promise<Category[]> => {
+  const db = await getDb();
+  if (!db) return DEFAULT_CATEGORIES;
+  try {
+    const { results } = await db.prepare("SELECT * FROM categories ORDER BY sort, name").all<CatRow>();
+    if (!results.length) return DEFAULT_CATEGORIES;
+    return results.map((r) => {
+      const theme = (r.theme in CATEGORY_THEMES ? r.theme : "cyan") as CategoryTheme;
+      return {
+        id: r.id,
+        name: r.name,
+        short: r.short || r.name,
+        blurb: r.blurb ?? "",
+        long: r.long ?? "",
+        tint: CATEGORY_THEMES[theme].tint,
+        accent: CATEGORY_THEMES[theme].accent,
+        theme,
+        sort: Number(r.sort ?? 0),
+        hidden: Boolean(Number(r.hidden ?? 0)),
+      };
+    });
+  } catch {
+    return DEFAULT_CATEGORIES;
+  }
+});
+
+export async function getCategory(id: string): Promise<Category | undefined> {
+  return (await getCategories()).find((c) => c.id === id);
+}
+
+/** Display name for a subcategory id: known label, else the id in Title Case ("phone-cases" → "Phone Cases"). */
+export function subLabel(id: string): string {
+  return subcategoryLabels[id] ?? id.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
 
 /**
  * Categories worth showing a shopper.
@@ -286,5 +363,5 @@ export const getCategory = (id: string) => categories.find((c) => c.id === id);
  */
 export async function visibleCategories() {
   const products = await getProducts();
-  return categories.filter((c) => products.some((p) => p.category === c.id));
+  return (await getCategories()).filter((c) => !c.hidden && products.some((p) => p.category === c.id));
 }

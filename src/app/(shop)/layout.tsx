@@ -2,7 +2,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { CartProvider } from "@/lib/cart";
-import { getProducts, visibleCategories, subcategoryLabels, onSale, availability } from "@/lib/catalog";
+import { getProducts, visibleCategories, subLabel, onSale, availability } from "@/lib/catalog";
 import { publishedPosts } from "@/lib/blog";
 import { publishedHome } from "@/lib/site-content";
 import type { Menu } from "@/components/Header";
@@ -63,7 +63,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         count: inCat.length,
         subs: [...subs.entries()]
           .sort((a, b) => b[1] - a[1])
-          .map(([id, n]) => ({ label: subcategoryLabels[id] ?? id, href: `/shop/${c.id}?sub=${id}`, count: n })),
+          .map(([id, n]) => ({ label: subLabel(id), href: `/shop/${c.id}?sub=${id}`, count: n })),
       };
     }),
     saleCount: products.filter(onSale).length,

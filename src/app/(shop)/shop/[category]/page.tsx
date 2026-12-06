@@ -39,7 +39,7 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { category } = await params;
-  const c = getCategory(category);
+  const c = await getCategory(category);
   if (!c) return {};
   return { title: c.name, description: c.blurb };
 }
@@ -48,7 +48,7 @@ const CHIP_BASE = "rounded-full px-4 py-2.5 text-[13.5px] font-bold ring-1 trans
 
 export default async function CategoryPage({ params }: { params: Promise<Params> }) {
   const { category } = await params;
-  const c = getCategory(category);
+  const c = await getCategory(category);
   if (!c) notFound();
 
   const subs = await subcategoriesOf(category);
