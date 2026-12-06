@@ -1,6 +1,13 @@
 import { getDb } from "@/lib/db";
 import { secret } from "@/lib/stripe";
 import { addMessage, createThread } from "@/lib/support";
+import { site } from "@/lib/site";
+
+export class WrongMailbox extends Error {
+  constructor(public mailbox: string) {
+    super(`Signed in to Zoho as ${mailbox}, not ${site.contact.support}.`);
+  }
+}
 
 /**
  * info@ → Admin → Support.
@@ -132,6 +139,11 @@ export async function zohoExchangeCode(code: string): Promise<string> {
   const acct = accounts[0];
   if (!acct) throw new Error("No mailbox found on that Zoho login.");
   const email = acct.primaryEmailAddress ?? acct.mailboxAddress ?? acct.emailAddress?.[0]?.mailId ?? "";
+  // Only the support mailbox may feed Support; anyone else's mail stays private.
+  if (email.toLowerCase() !== site.contact.support.toLowerCase()) {
+    cached = null;
+    throw new WrongMailbox(email);
+  }
   const folders = await api<{ folderId: string; folderType: string; folderName: string }[]>(
     `/api/accounts/${acct.accountId}/folders`,
     cached.token,

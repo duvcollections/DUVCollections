@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { requireAdmin } from "@/lib/access";
-import { pullZohoInbox, zohoExchangeCode } from "@/lib/zoho-inbox";
+import { pullZohoInbox, WrongMailbox, zohoExchangeCode } from "@/lib/zoho-inbox";
 
 /** Zoho's redirect after "Accept": swaps the one-time code for a refresh token. */
 export async function GET(req: NextRequest) {
@@ -23,6 +23,7 @@ export async function GET(req: NextRequest) {
     await pullZohoInbox().catch(() => null);
     return back(`zoho=connected&mb=${encodeURIComponent(mailbox)}`);
   } catch (err) {
+    if (err instanceof WrongMailbox) return back(`zoho=wrongbox&mb=${encodeURIComponent(err.mailbox)}`);
     console.error("[zoho] connect failed:", err);
     return back("zoho=token");
   }

@@ -26,6 +26,7 @@ const NOTICE: Record<string, string> = {
   state: "That sign-in link expired. Press Connect Zoho again.",
   token: "Zoho didn't accept the connection. Press Connect Zoho again.",
   keys: "The Zoho API key isn't set up yet.",
+  wrongbox: "That Zoho login wasn't info@, so nothing was connected. Sign out of Zoho, sign in as info@, then press Connect Zoho again.",
 };
 
 export default async function SupportInbox({ searchParams }: { searchParams: Promise<{ s?: string; zoho?: string }> }) {
