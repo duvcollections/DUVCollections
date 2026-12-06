@@ -26,6 +26,7 @@ export type Section =
     })
   | (Base & { type: "showcase"; eyebrow: string; title: string; body: string; skus: string[] })
   | (Base & { type: "stats" })
+  | (Base & { type: "reviews"; eyebrow: string; title: string })
   | (Base & { type: "why"; items: { t: string; b: string }[] })
   | (Base & { type: "custom"; eyebrow: string; title: string; body: string })
   | (Base & {
@@ -65,6 +66,7 @@ export const SECTION_LABELS: Record<SectionType, string> = {
   products: "Product row",
   showcase: "3D showcase",
   stats: "Store stats",
+  reviews: "Customer reviews",
   why: "Why shop with us",
   custom: "Custom printing",
   banner: "Promo banner",
@@ -109,6 +111,7 @@ export const DEFAULT_HOME: HomeConfig = {
       skus: ["SG-AIRFORCE", "PEN001", "DTF-ROLL-30-100", "BJ002"],
     },
     { id: "stats", type: "stats", visible: true },
+    { id: "reviews", type: "reviews", visible: true, eyebrow: "Customer reviews", title: "Straight from our eBay buyers." },
     {
       id: "why",
       type: "why",

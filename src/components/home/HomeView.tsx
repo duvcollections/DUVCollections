@@ -27,6 +27,7 @@ import {
 } from "@/lib/catalog";
 import { isLive, nowMs, type HomeConfig, type Section } from "@/lib/home-config";
 import { money, site } from "@/lib/site";
+import { monthYear, storeReviews, storeReviewStats } from "@/lib/store-reviews";
 
 /** Our default picks for the "trending" product row, in order of preference. */
 const TRENDING = [
@@ -120,6 +121,11 @@ export async function HomeView({
       )
     : [];
 
+  const needReviews = live.some((s) => s.type === "reviews");
+  const [rv, rvStats] = needReviews
+    ? await Promise.all([storeReviews({ perPage: 6 }), storeReviewStats()])
+    : [{ reviews: [], total: 0 }, { total: 0, positive: 0, neutral: 0, negative: 0 }];
+
   const catColors = ["#38D2FF", "#FFC34D", "#FF4F6E", "#9C8CFF"];
 
   function railFor(s: Extract<Section, { type: "products" }>) {
@@ -165,7 +171,7 @@ export async function HomeView({
               </div>
             </Reveal>
 
-            <ul className="mt-14 grid gap-6 md:grid-cols-3">
+            <ul className="mt-14 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
               {cats.map((c, i) => (
                 <li key={c.id}>
                   <Parallax speed={[0.1, 0.35, 0.2][i % 3]}>
@@ -316,6 +322,52 @@ export async function HomeView({
           </>
         );
       }
+      case "reviews":
+        if (rv.reviews.length === 0) return null;
+        return (
+          <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+            <Reveal>
+              <div className="flex flex-wrap items-end justify-between gap-6">
+                <div>
+                  <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-flame-ink">{s.eyebrow}</p>
+                  <h2 className="mt-3 max-w-[18ch] font-display text-[clamp(2rem,4.5vw,3.25rem)] font-extrabold leading-[0.98] tracking-[-0.04em] text-ink">
+                    {s.title}
+                  </h2>
+                  {rvStats.total > 0 && (
+                    <p className="mt-3 text-[15px] font-semibold text-duv-muted">
+                      {Math.round((rvStats.positive / rvStats.total) * 1000) / 10}% positive across {rvStats.total.toLocaleString("en-US")} written reviews
+                    </p>
+                  )}
+                </div>
+                <Link href="/reviews" className="btn btn-ink">
+                  Read all reviews
+                </Link>
+              </div>
+            </Reveal>
+            <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {rv.reviews.map((r, i) => (
+                <li key={r.id}>
+                  <Reveal delay={i * 60}>
+                    <figure className="flex h-full flex-col rounded-[24px] bg-white p-6 ring-1 ring-ink/8">
+                      <blockquote className="flex-1 text-[15.5px] leading-relaxed text-ink/90">&ldquo;{r.comment}&rdquo;</blockquote>
+                      <figcaption className="mt-4 text-[12.5px] text-duv-faint-ink">
+                        {r.buyer} · Verified eBay buyer{r.leftAt ? ` · ${monthYear(r.leftAt)}` : ""}
+                        {r.productSlug && (
+                          <>
+                            {" · "}
+                            <Link href={`/product/${r.productSlug}`} className="font-semibold text-iris underline underline-offset-4">
+                              {r.productTitle}
+                            </Link>
+                          </>
+                        )}
+                      </figcaption>
+                    </figure>
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
       case "stats":
         return (
           <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6">

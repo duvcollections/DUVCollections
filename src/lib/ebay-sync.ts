@@ -552,6 +552,22 @@ export async function importEbayFeedback(dryRun = false): Promise<{
   const byType: Record<string, number> = {};
   const sample: { product: string; type: string; text: string }[] = [];
   const unl = new Map<string, { itemId: string; title: string; n: number; written: number }>();
+  // Every written buyer feedback → store reviews (/reviews), linked or not.
+  if (!dryRun) {
+    for (const f of all) {
+      if (!f.text || EBAY_AUTO_FEEDBACK.test(f.text) || !STARS[f.type]) continue;
+      const when = f.time ? f.time.replace("T", " ").replace(/\.\d+Z$|Z$/, "") : null;
+      await db
+        .prepare(
+          `INSERT INTO ebay_feedback (feedback_id, buyer, comment, type, item_id, item_title, sku, left_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(feedback_id) DO UPDATE SET sku = excluded.sku, item_title = excluded.item_title`,
+        )
+        .bind(f.id, maskUser(f.user), f.text.slice(0, 2000), f.type, f.itemId || null, f.itemTitle.slice(0, 200), byItem.get(f.itemId)?.sku ?? null, when)
+        .run();
+    }
+  }
+
   for (const f of all) {
     const p = byItem.get(f.itemId);
     if (!p) {

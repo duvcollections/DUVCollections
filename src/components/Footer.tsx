@@ -16,6 +16,7 @@ const COMPANY = [
   { href: "/about", label: "About DUV" },
   { href: "/custom-printing", label: "Custom Printing" },
   { href: "/account", label: "Your account" },
+  { href: "/reviews", label: "Customer reviews" },
   { href: "/blog", label: "Blog" },
   { href: "/support", label: "Support" },
   { href: "/faq", label: "FAQ" },

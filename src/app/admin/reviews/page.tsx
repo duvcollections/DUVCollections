@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { countBySource, listReviews, type Review } from "@/lib/reviews";
 import { EbayReviewsBar } from "./EbayReviewsBar";
+import { StoreReviewToggle } from "./StoreReviewToggle";
+import { monthYear, storeReviews } from "@/lib/store-reviews";
 import { getProducts } from "@/lib/catalog";
 import { Stars } from "@/components/Stars";
 import { ReviewActions } from "./ReviewActions";
@@ -16,6 +18,7 @@ const TABS = [
 
 export default async function ReviewsAdmin({ searchParams }: { searchParams: Promise<{ s?: string; src?: string }> }) {
   const { s, src } = await searchParams;
+  if (s === "store") return <StoreFeedback page={Number(src) || 1} />;
   const tab = (TABS.find((t) => t.id === s)?.id ?? "pending") as Review["status"];
   const source = src === "ebay" || src === "site" ? src : undefined;
   const [reviews, products, counts] = await Promise.all([listReviews(tab, source), getProducts(), countBySource()]);
@@ -33,6 +36,9 @@ export default async function ReviewsAdmin({ searchParams }: { searchParams: Pro
             {t.label}
           </Link>
         ))}
+        <Link href="/admin/reviews?s=store" className="rounded-full px-4 py-1.5 text-[13px] font-bold text-duv-muted hover:text-ink">
+          eBay store reviews
+        </Link>
       </nav>
       {reviews.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-dashed border-duv-line bg-white px-6 py-12 text-center text-[14px] text-duv-muted">
@@ -63,6 +69,44 @@ export default async function ReviewsAdmin({ searchParams }: { searchParams: Pro
             );
           })}
         </ul>
+      )}
+    </>
+  );
+}
+
+/** All written eBay feedback shown on /reviews, with Hide / Show. */
+async function StoreFeedback({ page }: { page: number }) {
+  const { reviews, total } = await storeReviews({ page, perPage: 50, includeHidden: true });
+  const pages = Math.max(1, Math.ceil(total / 50));
+  return (
+    <>
+      <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em]">eBay store reviews</h1>
+      <p className="mt-1 text-[14px] text-duv-muted">
+        {total} written reviews from eBay, shown on <Link href="/reviews" className="font-semibold text-iris underline underline-offset-4">/reviews</Link> and the
+        homepage. Hide one only for personal details, spam or abuse — not because of its rating.
+      </p>
+      <p className="mt-4">
+        <Link href="/admin/reviews" className="text-[13px] font-bold text-iris">← Product reviews</Link>
+      </p>
+      <ul className="mt-4 divide-y divide-duv-line overflow-hidden rounded-2xl border border-duv-line bg-white">
+        {reviews.map((r) => (
+          <li key={r.id} className={`flex items-start gap-4 px-5 py-4 ${r.hidden ? "opacity-50" : ""}`}>
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px]">{r.comment}</p>
+              <p className="mt-1 text-[12px] text-duv-faint-ink">
+                {r.type} · {r.buyer} · {monthYear(r.leftAt)}{r.productTitle ? ` · ${r.productTitle}` : ""}{r.hidden ? " · hidden" : ""}
+              </p>
+            </div>
+            <StoreReviewToggle id={r.id} hidden={r.hidden} />
+          </li>
+        ))}
+      </ul>
+      {pages > 1 && (
+        <p className="mt-4 flex gap-3 text-[13px] font-bold">
+          {page > 1 && <Link href={`/admin/reviews?s=store&src=${page - 1}`}>← Newer</Link>}
+          <span className="text-duv-muted">Page {page} of {pages}</span>
+          {page < pages && <Link href={`/admin/reviews?s=store&src=${page + 1}`}>Older →</Link>}
+        </p>
       )}
     </>
   );

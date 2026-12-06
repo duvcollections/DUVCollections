@@ -37,7 +37,7 @@ function newSection(type: SectionType): Section {
     case "statement":
       return { id, type, visible: true, text: "Write something worth saying." };
     case "categories":
-      return { id, type, visible: true, eyebrow: "Shop by world", title: "Everything we stock." };
+      return { id, type, visible: true, eyebrow: "Shop by department", title: "Everything we stock." };
     case "showcase":
       return { id, type, visible: true, eyebrow: "Turn it over", title: "See both sides before you buy.", body: "", skus: [] };
     case "why":
@@ -46,6 +46,8 @@ function newSection(type: SectionType): Section {
       return { id, type, visible: true, eyebrow: "Custom printing", title: "Your artwork, pressed properly.", body: "" };
     case "stats":
       return { id, type, visible: true };
+    case "reviews":
+      return { id, type, visible: true, eyebrow: "Customer reviews", title: "Straight from our eBay buyers." };
   }
 }
 
